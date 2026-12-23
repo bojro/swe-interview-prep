@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<h1>Members</h1>
+<table>
+  <tr><th>Name</th><th>Email</th><th>Tools out</th></tr>
+  {% for member, out in rows %}
+  <tr>
+    <td>{{ member.name }}</td>
+    <td>{{ member.email }}</td>
+    <td>{{ out }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

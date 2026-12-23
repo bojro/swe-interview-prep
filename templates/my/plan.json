@@ -1,0 +1,21 @@
+{
+  "name": "",
+  "start": null,
+  "end": null,
+  "restDays": [],
+  "hoursPerDay": null,
+  "list": "core81",
+  "pace": 1,
+  "targets": [],
+  "due": {},
+  "ica": 3,
+  "rounds": 5,
+  "design": 0,
+  "stories": 7,
+  "systems": false,
+  "cpp": false,
+  "add": [],
+  "lcStartAt": 1,
+  "skip": [],
+  "notes": ""
+}

@@ -1,0 +1,301 @@
+{
+  "visible": [
+    {
+      "name": "Points change hands",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["get_points", "ana"],
+        ["record_match", "m1", "ana", "bo", 10],
+        ["get_points", "ana"],
+        ["get_points", "bo"],
+        ["match_stake", "m1"],
+        ["record_match", "m2", "ana", "bo", 20],
+        ["get_points", "bo"],
+        ["match_stake", "m2"],
+        ["get_points", "zed"],
+        ["match_stake", "nope"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        1000,
+        true,
+        1100,
+        900,
+        100,
+        true,
+        810,
+        90,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "A late result is replayed in its place",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["add_player", "cy"],
+        ["record_match", "m2", "cy", "bo", 20],
+        ["match_stake", "m2"],
+        ["get_points", "bo"],
+        ["record_match", "m1", "ana", "bo", 10],
+        ["match_stake", "m2"],
+        ["get_points", "bo"],
+        ["get_points", "cy"],
+        ["get_points", "ana"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        100,
+        900,
+        true,
+        90,
+        810,
+        1090,
+        1100
+      ]
+    },
+    {
+      "name": "Ladder order",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["add_player", "cy"],
+        ["add_player", "dee"],
+        ["record_match", "m1", "ana", "bo", 1],
+        ["record_match", "m2", "cy", "dee", 2],
+        ["ladder", 4],
+        ["record_match", "m3", "bo", "dee", 3],
+        ["ladder", 2],
+        ["ladder", 10]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        ["ana(1100)", "cy(1100)", "bo(900)", "dee(900)"],
+        true,
+        ["ana(1100)", "cy(1100)"],
+        ["ana(1100)", "cy(1100)", "bo(990)", "dee(810)"]
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Ladder ties: more wins first",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "yan"],
+        ["add_player", "wes"],
+        ["add_player", "zed"],
+        ["record_match", "m1", "wes", "yan", 1],
+        ["record_match", "m2", "yan", "zed", 2],
+        ["get_points", "yan"],
+        ["ladder", 4]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        1000,
+        ["wes(1100)", "yan(1000)", "ana(1000)", "zed(900)"]
+      ]
+    },
+    {
+      "name": "Streak follows order of play, not order of calls",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["add_player", "cy"],
+        ["record_match", "m3", "ana", "bo", 30],
+        ["record_match", "m1", "bo", "ana", 10],
+        ["current_streak", "ana"],
+        ["current_streak", "bo"],
+        ["record_match", "m2", "cy", "ana", 40],
+        ["current_streak", "ana"],
+        ["current_streak", "cy"],
+        ["record_match", "m0", "ana", "cy", 35],
+        ["current_streak", "ana"],
+        ["current_streak", "cy"],
+        ["get_record", "ana"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        1,
+        -1,
+        true,
+        -1,
+        1,
+        true,
+        -1,
+        1,
+        [2, 2]
+      ]
+    },
+    {
+      "name": "Same played_at: the match recorded first is played first",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["record_match", "m1", "ana", "bo", 10],
+        ["record_match", "m2", "bo", "ana", 10],
+        ["get_points", "ana"],
+        ["get_points", "bo"],
+        ["current_streak", "ana"],
+        ["current_streak", "bo"],
+        ["record_match", "m0", "bo", "ana", 10],
+        ["get_points", "bo"],
+        ["get_points", "ana"],
+        ["match_stake", "m0"],
+        ["match_stake", "m2"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        990,
+        1010,
+        -1,
+        1,
+        true,
+        1109,
+        891,
+        99,
+        110
+      ]
+    },
+    {
+      "name": "A late result changes everything after it",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["add_player", "cy"],
+        ["add_player", "dee"],
+        ["record_match", "m10", "ana", "bo", 100],
+        ["record_match", "m20", "bo", "cy", 200],
+        ["record_match", "m30", "cy", "dee", 300],
+        ["ladder", 4],
+        ["record_match", "m05", "dee", "cy", 50],
+        ["match_stake", "m20"],
+        ["match_stake", "m30"],
+        ["ladder", 4],
+        ["get_points", "cy"],
+        ["standings"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        ["ana(1100)", "bo(1000)", "cy(1000)", "dee(900)"],
+        true,
+        90,
+        110,
+        ["ana(1100)", "bo(990)", "dee(990)", "cy(920)"],
+        920,
+        ["ana(1-0)", "bo(1-1)", "dee(1-1)", "cy(1-2)"]
+      ]
+    },
+    {
+      "name": "Earlier operations alongside points",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["record_match", "m1", "ana", "bo", 5],
+        ["record_match", "m1", "bo", "ana", 6],
+        ["record_match", "m2", "ana", "zed", 6],
+        ["get_points", "ana"],
+        ["add_player", "cy"],
+        ["get_points", "cy"],
+        ["ladder", 2],
+        ["ladder", 5],
+        ["get_match", "m1"],
+        ["standings"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        false,
+        1100,
+        true,
+        1000,
+        ["ana(1100)", "cy(1000)"],
+        ["ana(1100)", "cy(1000)", "bo(900)"],
+        ["ana", "bo", 5],
+        ["ana(1-0)", "cy(0-0)", "bo(0-1)"]
+      ]
+    },
+    {
+      "name": "Stakes round down",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["record_match", "m1", "ana", "bo", 10],
+        ["record_match", "m2", "ana", "bo", 20],
+        ["record_match", "m3", "ana", "bo", 30],
+        ["record_match", "m4", "ana", "bo", 40],
+        ["get_points", "bo"],
+        ["get_points", "ana"],
+        ["match_stake", "m4"],
+        ["record_match", "m5", "bo", "ana", 50],
+        ["match_stake", "m5"],
+        ["get_points", "bo"],
+        ["get_points", "ana"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        657,
+        1343,
+        72,
+        true,
+        134,
+        791,
+        1209
+      ]
+    }
+  ]
+}

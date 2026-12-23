@@ -1,0 +1,14 @@
+{
+  "name": "swe-interview-prep",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A local interview-practice kit: daily plan, problem tracker, ICA engine, repo drills, behavioral room",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "check": "node scripts/check.mjs",
+    "plan": "node hub/scripts/plan.mjs",
+    "lint:prose": "node scripts/prose-lint.mjs",
+    "verify": "node scripts/verify.mjs"
+  }
+}

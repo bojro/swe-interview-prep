@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Marginalia Books</h1>
+<p class="muted">{{ stats.books }} books by {{ stats.authors }} authors, {{ stats.reviews }} reviews, {{ stats.orders }} orders.</p>
+
+<h2>Latest reviews</h2>
+{% if latest_reviews %}
+<ul>
+  {% for review in latest_reviews %}
+  <li>
+    <a href="{{ url_for('pages.book_detail', book_id=review.book.id) }}">{{ review.book.title }}</a>
+    rated {{ review.rating }}/5 by {{ review.reviewer }}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No reviews yet.</p>
+{% endif %}
+
+<h2>Running low</h2>
+{% if low_stock %}
+<table>
+  <tr><th>Title</th><th>Stock</th></tr>
+  {% for book in low_stock %}
+  <tr>
+    <td><a href="{{ url_for('pages.book_detail', book_id=book.id) }}">{{ book.title }}</a></td>
+    <td>{{ book.stock }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="empty">Everything is well stocked.</p>
+{% endif %}
+{% endblock %}

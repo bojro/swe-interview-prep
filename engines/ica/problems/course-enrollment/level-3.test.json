@@ -1,0 +1,332 @@
+{
+  "visible": [
+    {
+      "name": "A freed seat is offered, then accepted",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1, 1],
+        ["set_offer_window", "CS-A", 10, 1],
+        ["enroll", "ann", "CS-A", 2],
+        ["enroll", "ben", "CS-A", 3],
+        ["drop", "ann", "CS-A", 5],
+        ["get_schedule", "ben", 5],
+        ["get_roster", "CS-A", 6],
+        ["get_waitlist", "CS-A", 6],
+        ["accept", "ben", "CS-A", 9],
+        ["get_roster", "CS-A", 9],
+        ["get_schedule", "ben", 9]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "enrolled",
+        "waitlisted",
+        true,
+        ["CS-A:offered:15"],
+        [],
+        [],
+        true,
+        ["ben"],
+        ["CS-A:enrolled"]
+      ]
+    },
+    {
+      "name": "An unanswered offer expires and the seat moves on",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1, 1],
+        ["set_offer_window", "CS-A", 10, 1],
+        ["enroll", "ann", "CS-A", 1],
+        ["enroll", "ben", "CS-A", 2],
+        ["enroll", "cat", "CS-A", 3],
+        ["drop", "ann", "CS-A", 5],
+        ["get_schedule", "ben", 14],
+        ["get_schedule", "cat", 15],
+        ["accept", "ben", "CS-A", 16],
+        ["get_schedule", "ben", 16],
+        ["accept", "cat", "CS-A", 20],
+        ["get_roster", "CS-A", 20]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        true,
+        ["CS-A:offered:15"],
+        ["CS-A:offered:25"],
+        false,
+        [],
+        true,
+        ["cat"]
+      ]
+    },
+    {
+      "name": "With no window set, the next student is seated at once",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1, 1],
+        ["enroll", "ann", "CS-A", 2],
+        ["enroll", "ben", "CS-A", 3],
+        ["drop", "ann", "CS-A", 5],
+        ["get_roster", "CS-A", 5],
+        ["accept", "ben", "CS-A", 6]
+      ],
+      "expected": [
+        null,
+        true,
+        "enrolled",
+        "waitlisted",
+        true,
+        ["ben"],
+        false
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "An offer cannot be accepted at its expiry time",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1, 1],
+        ["set_offer_window", "CS-A", 5, 1],
+        ["set_offer_window", "NOPE", 5, 1],
+        ["accept", "ben", "NOPE", 1],
+        ["enroll", "ann", "CS-A", 2],
+        ["enroll", "ben", "CS-A", 3],
+        ["drop", "ann", "CS-A", 10],
+        ["accept", "ben", "CS-A", 15],
+        ["get_schedule", "ben", 15],
+        ["get_roster", "CS-A", 15],
+        ["enroll", "ben", "CS-A", 16]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        false,
+        "enrolled",
+        "waitlisted",
+        true,
+        false,
+        [],
+        [],
+        "enrolled"
+      ]
+    },
+    {
+      "name": "One late call notices a chain of expiries",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1, 1],
+        ["set_offer_window", "CS-A", 10, 1],
+        ["enroll", "ann", "CS-A", 1],
+        ["enroll", "ben", "CS-A", 2],
+        ["enroll", "cat", "CS-A", 3],
+        ["enroll", "dan", "CS-A", 4],
+        ["enroll", "eve", "CS-A", 5],
+        ["drop", "ann", "CS-A", 100],
+        ["get_schedule", "eve", 135],
+        ["get_waitlist", "CS-A", 135],
+        ["get_schedule", "cat", 135],
+        ["accept", "eve", "CS-A", 139],
+        ["get_roster", "CS-A", 140]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        "waitlisted",
+        "waitlisted",
+        true,
+        ["CS-A:offered:140"],
+        [],
+        [],
+        true,
+        ["eve"]
+      ]
+    },
+    {
+      "name": "A held seat is not a free seat",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 2, 1],
+        ["set_offer_window", "CS-A", 10, 1],
+        ["enroll", "ann", "CS-A", 1],
+        ["enroll", "ben", "CS-A", 2],
+        ["enroll", "cat", "CS-A", 3],
+        ["drop", "ann", "CS-A", 5],
+        ["enroll", "dan", "CS-A", 6],
+        ["most_requested", 1, 6],
+        ["get_waitlist", "CS-A", 6],
+        ["get_schedule", "cat", 7],
+        ["get_schedule", "dan", 7],
+        ["get_roster", "CS-A", 7]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "enrolled",
+        "enrolled",
+        "waitlisted",
+        true,
+        "waitlisted",
+        ["CS-A(3)"],
+        ["dan"],
+        ["CS-A:offered:15"],
+        ["CS-A:waitlist:1"],
+        ["ben"]
+      ]
+    },
+    {
+      "name": "Declining an offer passes the seat on at that moment",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1, 1],
+        ["set_offer_window", "CS-A", 10, 1],
+        ["enroll", "ann", "CS-A", 1],
+        ["enroll", "ben", "CS-A", 2],
+        ["enroll", "cat", "CS-A", 3],
+        ["drop", "ann", "CS-A", 5],
+        ["drop", "ben", "CS-A", 8],
+        ["get_schedule", "cat", 8],
+        ["drop", "cat", "CS-A", 9],
+        ["drop", "cat", "CS-A", 9],
+        ["enroll", "dee", "CS-A", 9],
+        ["get_roster", "CS-A", 9]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        true,
+        true,
+        ["CS-A:offered:18"],
+        true,
+        false,
+        "enrolled",
+        ["dee"]
+      ]
+    },
+    {
+      "name": "Raising capacity makes several offers at once",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1, 1],
+        ["set_offer_window", "CS-A", 20, 1],
+        ["enroll", "ann", "CS-A", 1],
+        ["enroll", "bea", "CS-A", 2],
+        ["enroll", "abe", "CS-A", 3],
+        ["enroll", "cal", "CS-A", 4],
+        ["set_capacity", "CS-A", 3, 10],
+        ["get_schedule", "bea", 10],
+        ["get_schedule", "abe", 10],
+        ["get_waitlist", "CS-A", 10],
+        ["set_capacity", "CS-A", 2, 11],
+        ["accept", "bea", "CS-A", 12],
+        ["set_capacity", "CS-A", 4, 13],
+        ["get_schedule", "cal", 13],
+        ["get_schedule", "abe", 30],
+        ["enroll", "dee", "CS-A", 30],
+        ["get_roster", "CS-A", 30],
+        ["most_requested", 1, 30]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        "waitlisted",
+        true,
+        ["CS-A:offered:30"],
+        ["CS-A:offered:30"],
+        ["cal"],
+        false,
+        true,
+        true,
+        ["CS-A:offered:33"],
+        [],
+        "enrolled",
+        ["ann", "bea", "dee"],
+        ["CS-A(4)"]
+      ]
+    },
+    {
+      "name": "An offer is the student's place in the course until it lapses",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1, 1],
+        ["set_offer_window", "CS-A", 10, 1],
+        ["add_section", "CS-B", "CS", 1, 1],
+        ["enroll", "ann", "CS-A", 2],
+        ["enroll", "ben", "CS-A", 3],
+        ["drop", "ann", "CS-A", 5],
+        ["enroll", "ben", "CS-B", 6],
+        ["get_schedule", "ben", 6],
+        ["enroll", "ben", "CS-B", 15],
+        ["get_schedule", "ben", 15]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "enrolled",
+        "waitlisted",
+        true,
+        null,
+        ["CS-A:offered:15"],
+        "enrolled",
+        ["CS-B:enrolled"]
+      ]
+    },
+    {
+      "name": "Changing the window leaves outstanding offers alone",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1, 1],
+        ["set_offer_window", "CS-A", 10, 1],
+        ["enroll", "ann", "CS-A", 1],
+        ["enroll", "ben", "CS-A", 2],
+        ["enroll", "cat", "CS-A", 3],
+        ["enroll", "dan", "CS-A", 4],
+        ["drop", "ann", "CS-A", 10],
+        ["set_offer_window", "CS-A", 3, 12],
+        ["get_schedule", "ben", 12],
+        ["get_schedule", "cat", 21],
+        ["set_offer_window", "CS-A", 0, 22],
+        ["get_roster", "CS-A", 23],
+        ["get_waitlist", "CS-A", 23]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        "waitlisted",
+        true,
+        true,
+        ["CS-A:offered:20"],
+        ["CS-A:offered:23"],
+        true,
+        ["dan"],
+        []
+      ]
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "visible": [
+    {
+      "name": "Add rooms and make a booking",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "oak", 8],
+        ["book", "b1", "oak", 540, 600],
+        ["get_booking", "b1"],
+        ["get_booking", "b2"]
+      ],
+      "expected": [
+        null,
+        true,
+        false,
+        true,
+        ["oak", 540, 600],
+        null
+      ]
+    },
+    {
+      "name": "Overlap is rejected, touching is allowed",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book", "b1", "oak", 540, 600],
+        ["book", "b2", "oak", 570, 630],
+        ["book", "b3", "oak", 600, 660],
+        ["book", "b4", "oak", 480, 540],
+        ["book", "b5", "oak", 500, 620],
+        ["get_booking", "b2"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        null
+      ]
+    },
+    {
+      "name": "Reschedule within the room",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book", "b1", "oak", 540, 600],
+        ["book", "b2", "oak", 600, 660],
+        ["reschedule", "b1", 550, 610],
+        ["get_booking", "b1"],
+        ["reschedule", "b1", 500, 580],
+        ["get_booking", "b1"],
+        ["reschedule", "nope", 1, 2]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        ["oak", 540, 600],
+        true,
+        ["oak", 500, 580],
+        false
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Cancel frees the slot and the id",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book", "b1", "oak", 540, 600],
+        ["cancel", "b1"],
+        ["cancel", "b1"],
+        ["get_booking", "b1"],
+        ["book", "b2", "oak", 550, 590],
+        ["book", "b1", "oak", 600, 630]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        null,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Invalid bookings",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book", "b1", "ghost", 0, 10],
+        ["book", "b1", "oak", 30, 30],
+        ["book", "b1", "oak", 40, 30],
+        ["book", "b1", "oak", 0, 10],
+        ["book", "b1", "oak", 100, 110],
+        ["get_booking", "b1"]
+      ],
+      "expected": [
+        null,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        ["oak", 0, 10]
+      ]
+    },
+    {
+      "name": "Rooms are independent",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "elm", 4],
+        ["book", "b1", "oak", 0, 60],
+        ["book", "b2", "elm", 0, 60],
+        ["book", "b3", "elm", 30, 90],
+        ["book", "b3", "oak", 60, 90],
+        ["get_booking", "b2"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        ["elm", 0, 60]
+      ]
+    },
+    {
+      "name": "Reschedule edge cases",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book", "b1", "oak", 0, 60],
+        ["book", "b2", "oak", 60, 120],
+        ["book", "b3", "oak", 200, 260],
+        ["reschedule", "b2", 60, 120],
+        ["reschedule", "b2", 100, 90],
+        ["reschedule", "b2", 120, 200],
+        ["get_booking", "b2"],
+        ["book", "b4", "oak", 60, 120],
+        ["reschedule", "b1", 30, 90],
+        ["get_booking", "b1"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        ["oak", 120, 200],
+        true,
+        false,
+        ["oak", 0, 60]
+      ]
+    },
+    {
+      "name": "Slots inside and around an existing booking",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book", "b1", "oak", 100, 200],
+        ["book", "b2", "oak", 120, 180],
+        ["book", "b3", "oak", 50, 250],
+        ["book", "b4", "oak", 199, 201],
+        ["book", "b5", "oak", 200, 201],
+        ["book", "b6", "oak", 99, 100],
+        ["cancel", "b1"],
+        ["book", "b3", "oak", 100, 200],
+        ["book", "b7", "oak", 50, 250]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Cancel and reschedule together",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book", "b1", "oak", 0, 60],
+        ["book", "b2", "oak", 60, 120],
+        ["cancel", "b1"],
+        ["reschedule", "b2", 0, 100],
+        ["get_booking", "b2"],
+        ["reschedule", "b1", 0, 10],
+        ["book", "b1", "oak", 100, 130],
+        ["reschedule", "b1", 90, 120],
+        ["reschedule", "b1", 100, 101],
+        ["get_booking", "b1"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        ["oak", 0, 100],
+        false,
+        true,
+        false,
+        true,
+        ["oak", 100, 101]
+      ]
+    }
+  ]
+}

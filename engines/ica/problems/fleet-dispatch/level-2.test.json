@@ -1,0 +1,295 @@
+{
+  "visible": [
+    {
+      "name": "Auto-assign picks the tightest fit",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 10],
+        ["add_vehicle", "van2", 6],
+        ["add_vehicle", "van3", 3],
+        ["add_job", "j1", 4, 10],
+        ["add_job", "j2", 2, 10],
+        ["auto_assign", "j1"],
+        ["auto_assign", "j2"],
+        ["job_status", "j1"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        "van2",
+        "van2",
+        "assigned:van2"
+      ]
+    },
+    {
+      "name": "Pending jobs, heaviest first",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 10],
+        ["add_job", "small", 2, 5],
+        ["add_job", "big", 9, 30],
+        ["add_job", "mid", 5, 10],
+        ["add_job", "huge", 20, 60],
+        ["pending_jobs"],
+        ["auto_assign", "huge"],
+        ["auto_assign", "big"],
+        ["pending_jobs"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        ["huge", "big", "mid", "small"],
+        null,
+        "van1",
+        ["huge", "mid", "small"]
+      ]
+    },
+    {
+      "name": "Fleet summary ranks by load",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 10],
+        ["add_vehicle", "van2", 4],
+        ["add_vehicle", "van3", 8],
+        ["add_job", "a", 5, 20],
+        ["add_job", "b", 3, 15],
+        ["add_job", "c", 2, 5],
+        ["assign", "a", "van1"],
+        ["assign", "b", "van2"],
+        ["assign", "c", "van1"],
+        ["fleet_summary"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        ["van1:7/10", "van2:3/4", "van3:0/8"]
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Equal spare room goes to the smaller vehicle id",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "v3", 9],
+        ["add_vehicle", "v2", 9],
+        ["add_vehicle", "v1", 12],
+        ["add_job", "a", 3, 5],
+        ["add_job", "d", 4, 5],
+        ["add_job", "e", 4, 5],
+        ["add_job", "f", 2, 5],
+        ["assign", "a", "v1"],
+        ["auto_assign", "d"],
+        ["auto_assign", "e"],
+        ["auto_assign", "f"],
+        ["fleet_summary"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        "v1",
+        "v1",
+        "v2",
+        ["v1:11/12", "v2:2/9", "v3:0/9"]
+      ]
+    },
+    {
+      "name": "Auto-assign needs a pending job and a vehicle with room",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 5],
+        ["add_job", "a", 3, 5],
+        ["add_job", "b", 3, 5],
+        ["auto_assign", "ghost"],
+        ["auto_assign", "a"],
+        ["auto_assign", "a"],
+        ["auto_assign", "b"],
+        ["job_status", "b"],
+        ["unassign", "a"],
+        ["auto_assign", "b"],
+        ["job_status", "b"],
+        ["pending_jobs"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        null,
+        "van1",
+        null,
+        null,
+        "pending",
+        true,
+        "van1",
+        "assigned:van1",
+        ["a"]
+      ]
+    },
+    {
+      "name": "Equal loads are listed by vehicle id",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "vc", 6],
+        ["add_vehicle", "va", 4],
+        ["add_vehicle", "vb", 20],
+        ["add_vehicle", "vd", 3],
+        ["add_job", "a", 3, 11],
+        ["add_job", "b", 3, 7],
+        ["add_job", "c", 2, 4],
+        ["add_job", "d", 1, 9],
+        ["fleet_summary"],
+        ["assign", "a", "vc"],
+        ["assign", "b", "va"],
+        ["assign", "c", "vb"],
+        ["assign", "d", "vb"],
+        ["fleet_summary"],
+        ["unassign", "a"],
+        ["fleet_summary"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        ["va:0/4", "vb:0/20", "vc:0/6", "vd:0/3"],
+        true,
+        true,
+        true,
+        true,
+        ["va:3/4", "vb:3/20", "vc:3/6", "vd:0/3"],
+        true,
+        ["va:3/4", "vb:3/20", "vc:0/6", "vd:0/3"]
+      ]
+    },
+    {
+      "name": "Pending list: heaviest first, then job id",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 9],
+        ["add_job", "m", 4, 5],
+        ["add_job", "z", 7, 5],
+        ["add_job", "b", 4, 5],
+        ["add_job", "q", 1, 5],
+        ["add_job", "a", 4, 5],
+        ["pending_jobs"],
+        ["assign", "b", "van1"],
+        ["pending_jobs"],
+        ["unassign", "b"],
+        ["pending_jobs"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        ["z", "a", "b", "m", "q"],
+        true,
+        ["z", "a", "m", "q"],
+        true,
+        ["z", "a", "b", "m", "q"]
+      ]
+    },
+    {
+      "name": "Each placement changes the next choice",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 7],
+        ["add_vehicle", "van2", 5],
+        ["add_job", "a", 4, 5],
+        ["add_job", "b", 4, 5],
+        ["add_job", "c", 4, 5],
+        ["add_job", "d", 3, 5],
+        ["add_job", "e", 1, 5],
+        ["auto_assign", "a"],
+        ["auto_assign", "b"],
+        ["auto_assign", "c"],
+        ["auto_assign", "d"],
+        ["auto_assign", "e"],
+        ["fleet_summary"],
+        ["pending_jobs"],
+        ["unassign", "a"],
+        ["auto_assign", "c"],
+        ["fleet_summary"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        "van2",
+        "van1",
+        null,
+        "van1",
+        "van2",
+        ["van1:7/7", "van2:5/5"],
+        ["c"],
+        true,
+        "van2",
+        ["van1:7/7", "van2:5/5"]
+      ]
+    },
+    {
+      "name": "No vehicles and no jobs",
+      "operations": [
+        ["init"],
+        ["pending_jobs"],
+        ["fleet_summary"],
+        ["add_job", "a", 1, 5],
+        ["auto_assign", "a"],
+        ["pending_jobs"],
+        ["add_vehicle", "van1", 1],
+        ["fleet_summary"],
+        ["auto_assign", "a"],
+        ["pending_jobs"]
+      ],
+      "expected": [
+        null,
+        [],
+        [],
+        true,
+        null,
+        ["a"],
+        true,
+        ["van1:0/1"],
+        "van1",
+        []
+      ]
+    }
+  ]
+}

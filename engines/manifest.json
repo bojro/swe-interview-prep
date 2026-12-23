@@ -1,0 +1,640 @@
+[
+  {
+    "id": "ica",
+    "title": "Timed four-level assessment (Open Gauntlet)",
+    "group": "ica",
+    "path": "engines/ica",
+    "summary": "Build one class through four escalating levels against hidden tests in 90 minutes, which trains designing for change under a clock.",
+    "aiPolicy": "off",
+    "minutes": 90,
+    "stack": "Next.js 16 app (Node.js 20.9+) that runs your Python 3.8+ locally",
+    "setup": [
+      "npm install"
+    ],
+    "test": [],
+    "serve": [
+      "npm run dev"
+    ],
+    "reset": [],
+    "pristine": "8 problems, each opening on its starter code; a new run fails level 1 until a solution is written",
+    "key": "keys/ica",
+    "interviewerScript": null,
+    "needsInterviewer": false,
+    "order": 1,
+    "url": "http://localhost:3000",
+    "windows": {
+      "setup": [
+        "npm install"
+      ],
+      "test": [],
+      "serve": [
+        "npm run dev"
+      ],
+      "reset": []
+    },
+    "notes": "Runs are saved under .open-gauntlet/runs in the home folder, not in the kit; delete that folder to clear history. Reference solutions are sealed in keys/ica/<problem>/solutions and the in-app solution button reads them from there. Hidden tests stay in engines/ica/problems. Another port: npm run dev -- -p 3001. See engines/ica/KIT-NOTES.md. Every sitting needs an internet connection: the code editor on the run page is downloaded from a public CDN (cdn.jsdelivr.net) each time the page opens, and nothing about the user is sent. In this copy the setup page shows only Level 1 (later levels arrive when the level before passes), there is no pause, and the time limit is fixed at the problem's own 90 minutes.",
+    "problems": [
+      {
+        "id": "job-queue",
+        "title": "Job Queue",
+        "difficulty": 3,
+        "firstSittingTarget": "Level 3",
+        "hardPart": "state transitions and retry timing"
+      },
+      {
+        "id": "event-store",
+        "title": "Event Store",
+        "difficulty": 3,
+        "firstSittingTarget": "Level 3",
+        "hardPart": "rebuilding state from a log"
+      },
+      {
+        "id": "room-booking",
+        "title": "Room Booking",
+        "core": true,
+        "difficulty": 3,
+        "firstSittingTarget": "Level 3 passing, Level 4 started",
+        "hardPart": "moving a group of bookings at once when they must ignore each other but nothing else"
+      },
+      {
+        "id": "course-enrollment",
+        "title": "Course Enrollment",
+        "difficulty": 3,
+        "firstSittingTarget": "Level 2 passing, Level 3 started",
+        "hardPart": "a seat that is neither free nor taken, and expiries that must be applied at the time they happened"
+      },
+      {
+        "id": "feature-flags",
+        "title": "Feature Flags",
+        "difficulty": 4,
+        "firstSittingTarget": "Level 2 passing, Level 3 partly passing",
+        "hardPart": "running time that stops while paused, and a finish that happened before the call that noticed it"
+      },
+      {
+        "id": "parcel-lockers",
+        "title": "Parcel Lockers",
+        "core": true,
+        "difficulty": 4,
+        "firstSittingTarget": "Level 3 passing, Level 4 started",
+        "hardPart": "a parcel can leave its locker in three different ways, and each may hand that locker to someone else"
+      },
+      {
+        "id": "tournament-ladder",
+        "title": "Tournament Ladder",
+        "difficulty": 4,
+        "firstSittingTarget": "Level 3 passing, Level 4 started",
+        "hardPart": "one early match changing silently alters numbers already reported for later ones"
+      },
+      {
+        "id": "fleet-dispatch",
+        "title": "Fleet Dispatch",
+        "core": true,
+        "difficulty": 5,
+        "firstSittingTarget": "Level 2 passing, Level 3 started",
+        "hardPart": "returns have to be replayed one at a time in time order across the whole fleet"
+      }
+    ],
+    "totalMinutes": [
+      100,
+      115
+    ],
+    "difficultyNote": "Each sitting is a fixed 90 minutes plus 10 to 25 of review. Problems are listed easiest first. How many the plan schedules is a setting; the ones marked core are taken first."
+  },
+  {
+    "id": "bugfix-repo",
+    "title": "Bug-fix repository (Parcel Hub API)",
+    "core": true,
+    "group": "ai-assisted",
+    "path": "engines/ai-assisted/bugfix-repo",
+    "summary": "Fix a small Django service until its test suite passes, which trains reading failing tests and tracing a request to the wrong line with an assistant that will not write the fix.",
+    "aiPolicy": "guarded",
+    "minutes": 60,
+    "stack": "Python 3.9+, Django, SQLite, Django test runner",
+    "setup": [
+      "./run.sh setup"
+    ],
+    "test": [
+      "./run.sh test"
+    ],
+    "reset": [
+      "./run.sh reset"
+    ],
+    "serve": [
+      "./run.sh serve"
+    ],
+    "pristine": "Ran 19 tests: FAILED (failures=8, errors=1)",
+    "key": "keys/bugfix-repo/ANSWERS.md",
+    "interviewerScript": "keys/interviewer/PROCTOR-BUGFIX.md",
+    "needsInterviewer": false,
+    "order": 2,
+    "url": "http://127.0.0.1:8000/api/parcels/",
+    "windows": {
+      "setup": [
+        "py -3 -m venv .venv",
+        ".venv\\Scripts\\python -m pip install -r requirements.txt"
+      ],
+      "test": [
+        ".venv\\Scripts\\python manage.py test -v 2"
+      ],
+      "serve": [
+        ".venv\\Scripts\\python manage.py migrate --run-syncdb",
+        ".venv\\Scripts\\python manage.py runserver"
+      ],
+      "reset": [
+        "Remove-Item -Recurse -Force hub, parcelhub, db.sqlite3 -ErrorAction SilentlyContinue",
+        "Copy-Item -Recurse -Force .seed\\* ."
+      ]
+    },
+    "notes": "Imitates the code-repository question that several companies use in online assessments. The kit-root session is the guarded assistant and follows the folder's CLAUDE.md; unlike other drills it must NOT read the key before the attempt ends. DJANGO-PRIMER.md is pre-reading, off the clock. Windows without the py launcher (for example Python installed from the Microsoft Store): use python in place of py -3 in the setup line, after checking that python --version is in the range under stack.",
+    "difficulty": 3,
+    "totalMinutes": [
+      95,
+      120
+    ],
+    "hardPart": "Django is new: the primer reading is part of the first attempt"
+  },
+  {
+    "id": "extend-1-timetable",
+    "title": "Extend 1: timetable headway report",
+    "core": true,
+    "group": "live-codebase",
+    "path": "engines/live-codebase/extend-1-timetable",
+    "summary": "Find out why a small timetable report gives a wrong longest wait for one stop and then extend it, which trains stating and checking a hypothesis in unfamiliar code.",
+    "aiPolicy": "off",
+    "minutes": 45,
+    "stack": "Python 3.9+, standard library, pytest",
+    "setup": [
+      "./run.sh setup"
+    ],
+    "test": [
+      "./run.sh test"
+    ],
+    "reset": [
+      "./run.sh reset"
+    ],
+    "serve": [],
+    "demo": [
+      "./run.sh demo"
+    ],
+    "pristine": "1 failed, 3 passed",
+    "key": "keys/extend-1-timetable/STAGES.md",
+    "interviewerScript": "keys/interviewer/INTERVIEWER-EXTEND.md",
+    "needsInterviewer": true,
+    "order": 3,
+    "windows": {
+      "setup": [
+        "py -3 -m venv .venv",
+        ".venv\\Scripts\\python -m pip install -r requirements.txt"
+      ],
+      "test": [
+        ".venv\\Scripts\\python -m pytest -q"
+      ],
+      "serve": [],
+      "reset": [
+        "Remove-Item -Force *.py",
+        "Copy-Item -Force .seed\\* ."
+      ]
+    },
+    "notes": "Four stages, given one at a time by the interviewer. Exactly one test fails at the start; later stages follow from the candidate's own fix. Reset also restores timetable.csv. Windows without the py launcher (for example Python installed from the Microsoft Store): use python in place of py -3 in the setup line, after checking that python --version is in the range under stack.",
+    "difficulty": 2,
+    "totalMinutes": [
+      70,
+      85
+    ],
+    "hardPart": "finding the wrong assumption in code you did not write"
+  },
+  {
+    "id": "extend-3-retry",
+    "title": "Extend 3: retry policy client",
+    "group": "live-codebase",
+    "path": "engines/live-codebase/extend-3-retry",
+    "summary": "Learn a composable retry library from its docs and wire it into an HTTP client, which trains using the abstraction you are given instead of rewriting it from memory.",
+    "aiPolicy": "off",
+    "minutes": 45,
+    "stack": "Python 3.9+, standard library, pytest",
+    "setup": [
+      "./run.sh setup"
+    ],
+    "test": [
+      "./run.sh test"
+    ],
+    "reset": [
+      "./run.sh reset"
+    ],
+    "serve": [],
+    "demo": [
+      "./run.sh demo"
+    ],
+    "pristine": "1 failed, 2 passed",
+    "key": "keys/extend-3-retry/STAGES.md",
+    "interviewerScript": "keys/interviewer/INTERVIEWER-EXTEND.md",
+    "needsInterviewer": true,
+    "order": 4,
+    "windows": {
+      "setup": [
+        "py -3 -m venv .venv",
+        ".venv\\Scripts\\python -m pip install -r requirements.txt"
+      ],
+      "test": [
+        ".venv\\Scripts\\python -m pytest -q"
+      ],
+      "serve": [],
+      "reset": [
+        "Remove-Item -Force *.py",
+        "Copy-Item -Force .seed\\* ."
+      ]
+    },
+    "notes": "Four stages, given one at a time by the interviewer. Exactly one test fails at the start; later stages follow from the candidate's own fix. Windows without the py launcher (for example Python installed from the Microsoft Store): use python in place of py -3 in the setup line, after checking that python --version is in the range under stack.",
+    "difficulty": 3,
+    "totalMinutes": [
+      70,
+      85
+    ],
+    "hardPart": "using a provided API instead of writing your own"
+  },
+  {
+    "id": "extend-2-cache",
+    "title": "Extend 2: read-through price cache",
+    "group": "live-codebase",
+    "path": "engines/live-codebase/extend-2-cache",
+    "summary": "Work out why a read-through cache keeps serving an old value to a busy reader, fix it without breaking eviction, then decide how to give two callers different freshness limits, which trains reasoning about state over time and choosing between extending and replacing a design.",
+    "aiPolicy": "off",
+    "minutes": 45,
+    "stack": "Python 3.9+, standard library, pytest",
+    "setup": [
+      "./run.sh setup"
+    ],
+    "test": [
+      "./run.sh test"
+    ],
+    "reset": [
+      "./run.sh reset"
+    ],
+    "serve": [],
+    "demo": [
+      "./run.sh demo"
+    ],
+    "pristine": "1 failed, 3 passed",
+    "key": "keys/extend-2-cache/STAGES.md",
+    "interviewerScript": "keys/interviewer/INTERVIEWER-EXTEND.md",
+    "needsInterviewer": true,
+    "order": 5,
+    "windows": {
+      "setup": [
+        "py -3 -m venv .venv",
+        ".venv\\Scripts\\python -m pip install -r requirements.txt"
+      ],
+      "test": [
+        ".venv\\Scripts\\python -m pytest -q"
+      ],
+      "serve": [],
+      "reset": [
+        "Remove-Item -Force *.py",
+        "Copy-Item -Force .seed\\* ."
+      ]
+    },
+    "notes": "Four stages, given one at a time by the interviewer. Exactly one test fails at the start; later stages follow from the candidate's own fix. Windows without the py launcher (for example Python installed from the Microsoft Store): use python in place of py -3 in the setup line, after checking that python --version is in the range under stack.",
+    "difficulty": 4,
+    "totalMinutes": [
+      70,
+      85
+    ],
+    "hardPart": "one piece of state meaning two things over time, then a design choice with no single right answer"
+  },
+  {
+    "id": "webapp-v1",
+    "title": "Web app v1: tool lending desk",
+    "core": true,
+    "group": "live-codebase",
+    "path": "engines/live-codebase/webapp-v1",
+    "summary": "Explore a working Flask app and add ticket features by hand, which trains reading an existing web app, using ORM docs and working in small verified steps.",
+    "aiPolicy": "off",
+    "minutes": 60,
+    "stack": "Python 3.11+, Flask, Flask-SQLAlchemy, SQLite, pytest",
+    "setup": [
+      "./run.sh setup"
+    ],
+    "test": [
+      "./run.sh test"
+    ],
+    "reset": [
+      "./run.sh reset"
+    ],
+    "serve": [
+      "./run.sh serve"
+    ],
+    "pristine": "20 passed",
+    "key": "keys/webapp-v1/ANSWERS.md",
+    "handover": "keys/webapp-v1/TICKET.md",
+    "interviewerScript": "keys/interviewer/INTERVIEWER-B.md",
+    "needsInterviewer": true,
+    "order": 6,
+    "url": "http://127.0.0.1:5050",
+    "windows": {
+      "setup": [
+        "py -3 -m venv .venv",
+        ".venv\\Scripts\\python -m pip install -r requirements.txt"
+      ],
+      "test": [
+        ".venv\\Scripts\\python -m pytest -q"
+      ],
+      "serve": [
+        "if (-not (Test-Path app.db)) { .venv\\Scripts\\python seed.py }",
+        ".venv\\Scripts\\python -m flask --app app run --debug --port 5050"
+      ],
+      "reset": [
+        "Remove-Item -Recurse -Force app, tests, .pytest_cache -ErrorAction SilentlyContinue",
+        "Copy-Item -Recurse -Force .seed\\* .",
+        ".venv\\Scripts\\python seed.py"
+      ]
+    },
+    "notes": "The app works and its tests pass at the start; TICKET is pasted at minute 12 and must never be copied into the repo. serve builds app.db from seed.py when it is missing (on Windows run seed.py once before serving). rebuild-db and reset refill app.db in place, so both are safe while the server is running; the second ticket feature needs rebuild-db. Windows without the py launcher (for example Python installed from the Microsoft Store): use python in place of py -3 in the setup line, after checking that python --version is in the range under stack.",
+    "difficulty": 4,
+    "totalMinutes": [
+      100,
+      140
+    ],
+    "hardPart": "writing database code by hand for the first time"
+  },
+  {
+    "id": "build-from-prompt",
+    "title": "Build from a prompt",
+    "core": true,
+    "group": "ai-assisted",
+    "path": "engines/ai-assisted/build-from-prompt",
+    "summary": "Build and demo a small working tool from a one-paragraph prompt with an AI assistant, which trains planning, step-by-step prompting, reviewing AI-written code and an honest demo.",
+    "aiPolicy": "open",
+    "minutes": 75,
+    "stack": "Python 3.10+, standard library, pytest; Flask for prompt 3",
+    "setup": [
+      "./run.sh new <prompt-number>"
+    ],
+    "test": [],
+    "serve": [],
+    "reset": [
+      "delete the attempt folder under workspace/ when you no longer want it; a redo needs no reset, because ./run.sh new makes a fresh folder"
+    ],
+    "pristine": "workspace/ holds only CLAUDE.md and .gitkeep, plus any attempt folders you have made",
+    "key": "keys/build-from-prompt/FOLLOW-UPS.md",
+    "interviewerScript": "keys/build-from-prompt/RUBRIC.md",
+    "needsInterviewer": true,
+    "order": 7,
+    "windows": {
+      "setup": [
+        "py -3 new_attempt.py <prompt-number>"
+      ],
+      "test": [],
+      "serve": [],
+      "reset": [
+        "delete the attempt folder under workspace\\ when you no longer want it; a redo needs no reset, because new_attempt.py makes a fresh folder"
+      ]
+    },
+    "notes": "Setup is one command, run in this folder with the number of the prompt (1 to 5, listed under problems): it makes workspace/<prompt-id> (or <prompt-id>-2, -3 for a repeat, never overwriting an earlier attempt), creates .venv there and installs pytest, plus Flask for prompt 3. ./run.sh list prints the numbers. Git ignores attempt folders. Faithful setup is two sessions: the kit-root session is the interviewer, and a fresh Claude Code session opened in the attempt folder is the assistant. A single-session fallback is described in RUBRIC.md; in that case FOLLOW-UPS.md stays closed until the 75 minutes are over. The candidate opens the prompt file only when the clock starts. Windows without the py launcher (for example Python installed from the Microsoft Store): use python in place of py -3 in the setup line, after checking that python --version is in the range under stack.",
+    "problems": [
+      {
+        "id": "01-task-tracker",
+        "title": "Task tracker (CLI)",
+        "file": "prompts/01-task-tracker.md"
+      },
+      {
+        "id": "02-expense-splitter",
+        "title": "Expense splitter (CLI)",
+        "file": "prompts/02-expense-splitter.md"
+      },
+      {
+        "id": "03-link-shortener",
+        "title": "Link shortener (web service)",
+        "file": "prompts/03-link-shortener.md"
+      },
+      {
+        "id": "04-log-report",
+        "title": "Log report (CLI)",
+        "file": "prompts/04-log-report.md"
+      },
+      {
+        "id": "05-flashcard-quiz",
+        "title": "Flashcard quiz (CLI)",
+        "file": "prompts/05-flashcard-quiz.md"
+      }
+    ],
+    "difficulty": 3,
+    "totalMinutes": [
+      105,
+      125
+    ],
+    "hardPart": "planning before prompting, and verifying what the assistant built"
+  },
+  {
+    "id": "api-repair-1",
+    "title": "API repair 1: subscriptions, coupons, refunds",
+    "core": true,
+    "group": "ai-assisted",
+    "path": "engines/ai-assisted/api-repair-1",
+    "summary": "Repair a broken subscription-billing API with an AI coding agent under a timer, which trains the same agent-driving habits on an unfamiliar domain.",
+    "aiPolicy": "agent",
+    "minutes": 60,
+    "stack": "Python 3.11+, FastAPI, SQLAlchemy 2, SQLite, pytest",
+    "setup": [
+      "./run.sh setup"
+    ],
+    "test": [
+      "./run.sh test"
+    ],
+    "reset": [
+      "./run.sh reset"
+    ],
+    "serve": [
+      "./run.sh serve"
+    ],
+    "pristine": "10 failed, 15 passed",
+    "key": "keys/api-repair-1/ANSWERS.md",
+    "handover": "keys/api-repair-1/PART2.md",
+    "interviewerScript": "keys/interviewer/INTERVIEWER-A.md",
+    "needsInterviewer": true,
+    "order": 8,
+    "url": "http://127.0.0.1:8000",
+    "windows": {
+      "setup": [
+        "py -3 -m venv .venv",
+        ".venv\\Scripts\\python -m pip install -r requirements.txt"
+      ],
+      "test": [
+        ".venv\\Scripts\\python -m pytest -q"
+      ],
+      "serve": [
+        ".venv\\Scripts\\python -m uvicorn app.main:app --reload --port 8000"
+      ],
+      "reset": [
+        "Remove-Item -Recurse -Force app, tests, app.db, .pytest_cache -ErrorAction SilentlyContinue",
+        "Copy-Item -Recurse -Force .seed\\* ."
+      ]
+    },
+    "notes": "Two sessions: the kit-root session is the interviewer; a second, fresh Claude Code session opened in this folder is the AI agent. PART2 is pasted around minute 35. The folder's CLAUDE.md tells the agent session to work only inside the folder, to leave .seed alone, not to run reset unless the person asks, and not to open the kit's keys/ folder. The interviewer script offers guided (coaching allowed), timed and full-dress; guided is the suggested mode for a first run. Windows without the py launcher (for example Python installed from the Microsoft Store): use python in place of py -3 in the setup line, after checking that python --version is in the range under stack.",
+    "difficulty": 3,
+    "totalMinutes": [
+      95,
+      115
+    ],
+    "hardPart": "explaining every change the agent makes while the clock runs"
+  },
+  {
+    "id": "webapp-v2",
+    "title": "Web app v2: bookshop",
+    "group": "live-codebase",
+    "path": "engines/live-codebase/webapp-v2",
+    "summary": "Explore a working Flask app built on an unfamiliar ORM and add ticket features by hand, which trains learning a library from its docs under observation.",
+    "aiPolicy": "off",
+    "minutes": 60,
+    "stack": "Python 3.10 to 3.14, Flask, Pony ORM, SQLite, pytest",
+    "setup": [
+      "./run.sh setup"
+    ],
+    "test": [
+      "./run.sh test"
+    ],
+    "reset": [
+      "./run.sh reset"
+    ],
+    "serve": [
+      "./run.sh serve"
+    ],
+    "pristine": "23 passed",
+    "key": "keys/webapp-v2/ANSWERS.md",
+    "handover": "keys/webapp-v2/TICKET.md",
+    "interviewerScript": "keys/interviewer/INTERVIEWER-B.md",
+    "needsInterviewer": true,
+    "order": 9,
+    "url": "http://127.0.0.1:5001",
+    "windows": {
+      "setup": [
+        "py -3.13 -m venv .venv 2>$null; if ($LASTEXITCODE -ne 0) { py -3.12 -m venv .venv }",
+        ".venv\\Scripts\\python -m pip install -r requirements.txt"
+      ],
+      "test": [
+        ".venv\\Scripts\\python -m pytest -q"
+      ],
+      "serve": [
+        "if (-not (Test-Path app.db)) { .venv\\Scripts\\python seed.py }",
+        ".venv\\Scripts\\python -m flask --app app run --debug --port 5001"
+      ],
+      "reset": [
+        "Remove-Item -Recurse -Force app, tests, app.db, .pytest_cache -ErrorAction SilentlyContinue",
+        "Copy-Item -Recurse -Force .seed\\* .",
+        ".venv\\Scripts\\python seed.py"
+      ]
+    },
+    "notes": "The app works and its tests pass at the start; TICKET is pasted at minute 12 and must never be copied into the repo. serve builds app.db from seed.py when it is missing (on Windows run seed.py once before serving). Needs Python 3.10 to 3.14 (Pony does not support newer versions yet); run.sh looks for a suitable interpreter by itself, or set PYTHON=/path/to/python. On Windows the setup line tries Python 3.13 and then 3.12, the two versions the kit tells people to install; with another version from 3.10 to 3.14, name it instead, for example py -3.11 -m venv .venv. Windows without the py launcher (for example Python installed from the Microsoft Store): use python -m venv .venv as the first setup line, after checking that python --version is 3.10 to 3.14.",
+    "difficulty": 4,
+    "totalMinutes": [
+      85,
+      105
+    ],
+    "hardPart": "an unfamiliar database library, read from its docs under time"
+  },
+  {
+    "id": "api-repair-2",
+    "title": "API repair 2: inventory, shipments, webhooks",
+    "group": "ai-assisted",
+    "path": "engines/ai-assisted/api-repair-2",
+    "summary": "Repair a broken inventory and shipments API with an AI coding agent, which trains the complete round; it is meant to be taken full-dress, with no coaching.",
+    "aiPolicy": "agent",
+    "minutes": 60,
+    "stack": "Python 3.11+, FastAPI, SQLAlchemy 2, SQLite, pytest",
+    "setup": [
+      "./run.sh setup"
+    ],
+    "test": [
+      "./run.sh test"
+    ],
+    "reset": [
+      "./run.sh reset"
+    ],
+    "serve": [
+      "./run.sh serve"
+    ],
+    "pristine": "9 failed, 15 passed",
+    "key": "keys/api-repair-2/ANSWERS.md",
+    "handover": "keys/api-repair-2/PART2.md",
+    "interviewerScript": "keys/interviewer/INTERVIEWER-A.md",
+    "needsInterviewer": true,
+    "order": 10,
+    "url": "http://127.0.0.1:8003",
+    "windows": {
+      "setup": [
+        "py -3 -m venv .venv",
+        ".venv\\Scripts\\python -m pip install -r requirements.txt"
+      ],
+      "test": [
+        ".venv\\Scripts\\python -m pytest -q"
+      ],
+      "serve": [
+        ".venv\\Scripts\\python -m uvicorn app.main:app --port 8003"
+      ],
+      "reset": [
+        "Remove-Item -Recurse -Force app, tests, app.db, .pytest_cache -ErrorAction SilentlyContinue",
+        "Copy-Item -Recurse -Force .seed\\* ."
+      ]
+    },
+    "notes": "Two sessions: the kit-root session is the interviewer; a second, fresh Claude Code session opened in this folder is the AI agent. PART2 is pasted around minute 35. The folder's CLAUDE.md tells the agent session to work only inside the folder, to leave .seed alone, not to run reset unless the person asks, and not to open the kit's keys/ folder. The interviewer script offers guided, timed and full-dress for either API-repair round. This one is meant as the full-dress rehearsal with no coaching, but guided or timed can be asked for. Windows without the py launcher (for example Python installed from the Microsoft Store): use python in place of py -3 in the setup line, after checking that python --version is in the range under stack.",
+    "difficulty": 4,
+    "totalMinutes": [
+      95,
+      115
+    ],
+    "hardPart": "no coaching when taken full-dress as intended, and the second part arrives mid-round"
+  },
+  {
+    "id": "webapp-v3",
+    "title": "Web app v3: event ticketing",
+    "group": "live-codebase",
+    "path": "engines/live-codebase/webapp-v3",
+    "summary": "Explore a working Flask app on a third ORM and add ticket features by hand as a full dress rehearsal, which trains the complete no-AI round.",
+    "aiPolicy": "off",
+    "minutes": 60,
+    "stack": "Python 3.10+, Flask, peewee, SQLite, pytest",
+    "setup": [
+      "./run.sh setup"
+    ],
+    "test": [
+      "./run.sh test"
+    ],
+    "reset": [
+      "./run.sh reset"
+    ],
+    "serve": [
+      "./run.sh serve"
+    ],
+    "pristine": "20 passed",
+    "key": "keys/webapp-v3/ANSWERS.md",
+    "handover": "keys/webapp-v3/TICKET.md",
+    "interviewerScript": "keys/interviewer/INTERVIEWER-B.md",
+    "needsInterviewer": true,
+    "order": 11,
+    "url": "http://127.0.0.1:5001",
+    "windows": {
+      "setup": [
+        "py -3 -m venv .venv",
+        ".venv\\Scripts\\python -m pip install -r requirements.txt"
+      ],
+      "test": [
+        ".venv\\Scripts\\python -m pytest -q"
+      ],
+      "serve": [
+        "if (-not (Test-Path app.db)) { .venv\\Scripts\\python seed.py }",
+        ".venv\\Scripts\\python -m flask --app app run --debug --port 5001"
+      ],
+      "reset": [
+        "Remove-Item -Recurse -Force app, tests, app.db, .pytest_cache -ErrorAction SilentlyContinue",
+        "Copy-Item -Recurse -Force .seed\\* .",
+        ".venv\\Scripts\\python seed.py"
+      ]
+    },
+    "notes": "The app works and its tests pass at the start; TICKET is pasted at minute 12 and must never be copied into the repo. serve builds app.db from seed.py when it is missing (on Windows run seed.py once before serving). Windows without the py launcher (for example Python installed from the Microsoft Store): use python in place of py -3 in the setup line, after checking that python --version is in the range under stack.",
+    "difficulty": 5,
+    "totalMinutes": [
+      85,
+      105
+    ],
+    "hardPart": "a third library with no coaching at all"
+  }
+]

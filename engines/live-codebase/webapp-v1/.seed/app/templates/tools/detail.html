@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ tool.name }}{% endblock %}
+{% block content %}
+<h1>{{ tool.name }}</h1>
+<p>{{ tool.tag }} &middot; {{ tool.category }} &middot; lent for {{ tool.loan_days }} days at a time</p>
+
+{% if loan %}
+<p>
+  Out with {{ loan.member.name }} since {{ loan.borrowed_on|day }}, due {{ loan.due_on|day }}.
+  {% if loan.is_overdue %}<span class="overdue">Overdue.</span>{% endif %}
+</p>
+<form method="post" action="{{ url_for('views.return_loan', loan_id=loan.id) }}">
+  <button type="submit">Mark as returned</button>
+</form>
+{% else %}
+<p>On the shelf.</p>
+<form method="post" action="{{ url_for('views.borrow_tool', tool_id=tool.id) }}">
+  <label>Lend to
+    <select name="member_id">
+      <option value="">Choose a member</option>
+      {% for member in members %}
+      <option value="{{ member.id }}">{{ member.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Lend</button>
+</form>
+{% endif %}
+
+<h2>Loan history</h2>
+{% if tool.loans %}
+<table>
+  <tr><th>Member</th><th>Borrowed</th><th>Due</th><th>Returned</th></tr>
+  {% for past in tool.loans %}
+  <tr>
+    <td>{{ past.member.name }}</td>
+    <td>{{ past.borrowed_on|day }}</td>
+    <td>{{ past.due_on|day }}</td>
+    <td>{% if past.returned_on %}{{ past.returned_on|day }}{% else %}<span class="muted">still out</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">Nobody has borrowed this yet.</p>
+{% endif %}
+{% endblock %}

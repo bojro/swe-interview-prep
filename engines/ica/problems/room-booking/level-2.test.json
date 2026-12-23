@@ -1,0 +1,234 @@
+{
+  "visible": [
+    {
+      "name": "Find rooms: free, big enough, tightest first",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "elm", 8],
+        ["add_room", "ash", 8],
+        ["add_room", "fir", 2],
+        ["book", "b1", "elm", 540, 600],
+        ["find_rooms", 540, 600, 3],
+        ["find_rooms", 600, 660, 3],
+        ["find_rooms", 540, 600, 9],
+        ["find_rooms", 540, 600, 1]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        ["oak", "ash"],
+        ["oak", "ash", "elm"],
+        [],
+        ["fir", "oak", "ash"]
+      ]
+    },
+    {
+      "name": "Next free gap",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book", "b1", "oak", 100, 200],
+        ["book", "b2", "oak", 220, 300],
+        ["next_free", "oak", 30, 0],
+        ["next_free", "oak", 30, 80],
+        ["next_free", "oak", 20, 80],
+        ["next_free", "oak", 20, 81],
+        ["next_free", "oak", 21, 150],
+        ["next_free", "ghost", 10, 0]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        0,
+        300,
+        80,
+        200,
+        300,
+        null
+      ]
+    },
+    {
+      "name": "Both queries on one floor",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "elm", 8],
+        ["book", "b1", "oak", 540, 600],
+        ["book", "b2", "oak", 480, 500],
+        ["find_rooms", 550, 580, 2],
+        ["find_rooms", 600, 630, 2],
+        ["next_free", "oak", 30, 490],
+        ["next_free", "oak", 45, 490]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        ["elm"],
+        ["oak", "elm"],
+        500,
+        600
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Find rooms edge cases",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "elm", 4],
+        ["book", "b1", "oak", 100, 200],
+        ["find_rooms", 200, 300, 4],
+        ["find_rooms", 199, 300, 4],
+        ["find_rooms", 50, 100, 4],
+        ["find_rooms", 300, 300, 1],
+        ["find_rooms", 300, 200, 1],
+        ["find_rooms", 0, 10, 5]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        ["elm", "oak"],
+        ["elm"],
+        ["elm", "oak"],
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "name": "Next free through back-to-back bookings",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book", "b1", "oak", 0, 30],
+        ["book", "b2", "oak", 30, 60],
+        ["book", "b3", "oak", 60, 90],
+        ["book", "b4", "oak", 100, 150],
+        ["next_free", "oak", 10, 0],
+        ["next_free", "oak", 11, 0],
+        ["next_free", "oak", 5, 95],
+        ["next_free", "oak", 6, 95],
+        ["next_free", "oak", 1, 500],
+        ["cancel", "b2"],
+        ["next_free", "oak", 30, 10],
+        ["next_free", "oak", 31, 10]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        90,
+        150,
+        95,
+        150,
+        500,
+        true,
+        30,
+        150
+      ]
+    },
+    {
+      "name": "Find rooms follows cancels and reschedules",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "elm", 6],
+        ["book", "b1", "oak", 0, 60],
+        ["book", "b2", "elm", 0, 60],
+        ["find_rooms", 0, 60, 1],
+        ["cancel", "b1"],
+        ["find_rooms", 0, 60, 1],
+        ["reschedule", "b2", 60, 120],
+        ["find_rooms", 0, 60, 1],
+        ["find_rooms", 30, 90, 5],
+        ["find_rooms", 0, 60, 5]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        [],
+        true,
+        ["oak"],
+        true,
+        ["oak", "elm"],
+        [],
+        ["elm"]
+      ]
+    },
+    {
+      "name": "Next free follows cancels and reschedules",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book", "b1", "oak", 0, 50],
+        ["book", "b2", "oak", 50, 100],
+        ["next_free", "oak", 10, 0],
+        ["reschedule", "b2", 70, 100],
+        ["next_free", "oak", 10, 0],
+        ["next_free", "oak", 21, 0],
+        ["cancel", "b1"],
+        ["next_free", "oak", 70, 0],
+        ["next_free", "oak", 71, 0],
+        ["next_free", "oak", 5, 80]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        100,
+        true,
+        50,
+        100,
+        true,
+        0,
+        100,
+        100
+      ]
+    },
+    {
+      "name": "Equal capacity falls back to room id as text",
+      "operations": [
+        ["init"],
+        ["add_room", "r10", 4],
+        ["add_room", "r2", 4],
+        ["add_room", "r1", 6],
+        ["find_rooms", 0, 10, 4],
+        ["find_rooms", 0, 10, 5],
+        ["book", "b1", "r10", 0, 5],
+        ["find_rooms", 0, 10, 4],
+        ["find_rooms", 5, 10, 4]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        ["r10", "r2", "r1"],
+        ["r1"],
+        true,
+        ["r2", "r1"],
+        ["r10", "r2", "r1"]
+      ]
+    }
+  ]
+}

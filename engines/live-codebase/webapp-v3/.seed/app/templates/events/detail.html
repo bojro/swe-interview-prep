@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<h1>{{ event.title }}</h1>
+<p>
+  <a href="{{ url_for('views.venue_detail', venue_id=event.venue.id) }}">{{ event.venue.name }}</a>,
+  {{ event.venue.city }} &middot;
+  {{ event.starts_at|when("%A %B %-d, %Y at %-I:%M %p") }} &middot;
+  {{ event.price_display }}
+</p>
+{% if event.description %}<p>{{ event.description }}</p>{% endif %}
+
+<h2>Capacity</h2>
+<p>
+  {{ sold }} of {{ event.venue.capacity }} seats sold.
+  {% if remaining > 0 %}
+    {{ remaining }} remaining.
+  {% else %}
+    <span class="sold-out">Sold out.</span>
+  {% endif %}
+</p>
+{% endblock %}

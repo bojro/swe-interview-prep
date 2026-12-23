@@ -1,0 +1,261 @@
+{
+  "visible": [
+    {
+      "name": "Book a repeating series",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book_series", "sync", "oak", 540, 600, 1440, 3],
+        ["get_booking", "sync#2"],
+        ["get_booking", "sync#3"],
+        ["book", "b1", "oak", 2000, 2030],
+        ["get_booking", "sync#4"]
+      ],
+      "expected": [
+        null,
+        true,
+        ["sync#1", "sync#2", "sync#3"],
+        ["oak", 1980, 2040],
+        ["oak", 3420, 3480],
+        false,
+        null
+      ]
+    },
+    {
+      "name": "A series is all or nothing",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book", "b1", "oak", 240, 260],
+        ["book_series", "s", "oak", 0, 50, 100, 4],
+        ["get_booking", "s#1"],
+        ["find_rooms", 0, 50, 1],
+        ["cancel", "b1"],
+        ["book_series", "s", "oak", 0, 50, 100, 4],
+        ["book_series", "s", "oak", 1000, 1010, 100, 1]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        null,
+        null,
+        ["oak"],
+        true,
+        ["s#1", "s#2", "s#3", "s#4"],
+        null
+      ]
+    },
+    {
+      "name": "Cancel one occurrence, then the rest",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book_series", "s", "oak", 0, 30, 100, 4],
+        ["cancel", "s#2"],
+        ["get_booking", "s#2"],
+        ["book", "b1", "oak", 100, 130],
+        ["cancel_series", "s", 3],
+        ["get_booking", "s#1"],
+        ["get_booking", "s#4"],
+        ["cancel_series", "s", 1],
+        ["cancel_series", "nope", 1],
+        ["cancel_series", "s", 1]
+      ],
+      "expected": [
+        null,
+        true,
+        ["s#1", "s#2", "s#3", "s#4"],
+        true,
+        null,
+        true,
+        2,
+        ["oak", 0, 30],
+        null,
+        1,
+        null,
+        0
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Series with attendees",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "elm", 4],
+        ["book", "b1", "elm", 100, 130, ["ana"]],
+        ["book_series", "s", "oak", 0, 30, 100, 3, ["ana", "bo"]],
+        ["book_series", "s", "oak", 30, 60, 100, 3, ["ana", "bo"]],
+        ["person_schedule", "ana"],
+        ["cancel", "s#2"],
+        ["book", "b2", "elm", 130, 160, ["ana"]],
+        ["person_schedule", "bo"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        null,
+        ["s#1", "s#2", "s#3"],
+        ["s#1@oak:30-60", "b1@elm:100-130", "s#2@oak:130-160", "s#3@oak:230-260"],
+        true,
+        true,
+        ["s#1@oak:30-60", "s#3@oak:230-260"]
+      ]
+    },
+    {
+      "name": "Invalid series requests",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 2],
+        ["book_series", "s", "ghost", 0, 30, 100, 2],
+        ["book_series", "s", "oak", 0, 30, 100, 0],
+        ["book_series", "s", "oak", 30, 30, 100, 2],
+        ["book_series", "s", "oak", 0, 30, 29, 2],
+        ["book_series", "s", "oak", 0, 30, 100, 2, ["a", "b", "c"]],
+        ["book_series", "s", "oak", 0, 30, 30, 3],
+        ["get_booking", "s#3"],
+        ["next_free", "oak", 10, 0]
+      ],
+      "expected": [
+        null,
+        true,
+        null,
+        null,
+        null,
+        null,
+        null,
+        ["s#1", "s#2", "s#3"],
+        ["oak", 60, 90],
+        90
+      ]
+    },
+    {
+      "name": "Shift a series",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book_series", "s", "oak", 0, 30, 100, 3],
+        ["book", "b1", "oak", 150, 170],
+        ["shift_series", "s", 60],
+        ["get_booking", "s#1"],
+        ["shift_series", "s", 20],
+        ["get_booking", "s#2"],
+        ["get_booking", "s#3"],
+        ["shift_series", "s", -20],
+        ["get_booking", "s#1"],
+        ["shift_series", "nope", 10]
+      ],
+      "expected": [
+        null,
+        true,
+        ["s#1", "s#2", "s#3"],
+        true,
+        false,
+        ["oak", 0, 30],
+        true,
+        ["oak", 120, 150],
+        ["oak", 220, 250],
+        true,
+        ["oak", 0, 30],
+        false
+      ]
+    },
+    {
+      "name": "Shift onto the series' own slots, and attendee clashes",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "elm", 4],
+        ["book_series", "s", "oak", 0, 50, 50, 3, ["ana"]],
+        ["shift_series", "s", 50],
+        ["book", "b1", "elm", 0, 50, ["ana"]],
+        ["shift_series", "s", -25],
+        ["cancel", "s#1"],
+        ["shift_series", "s", -25],
+        ["get_booking", "s#2"],
+        ["get_booking", "s#3"],
+        ["cancel_series", "s", 1],
+        ["shift_series", "s", 10]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        ["s#1", "s#2", "s#3"],
+        true,
+        true,
+        false,
+        true,
+        true,
+        ["oak", 75, 125],
+        ["oak", 125, 175],
+        2,
+        false
+      ]
+    },
+    {
+      "name": "Occurrences are ordinary bookings",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "elm", 4],
+        ["book_series", "s", "oak", 0, 30, 100, 3],
+        ["reschedule", "s#1", 250, 280],
+        ["get_booking", "s#1"],
+        ["next_free", "oak", 40, 90],
+        ["find_rooms", 100, 130, 1],
+        ["shift_series", "s", 10],
+        ["get_booking", "s#1"],
+        ["cancel_series", "s", 2],
+        ["get_booking", "s#1"],
+        ["find_rooms", 100, 250, 1]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        ["s#1", "s#2", "s#3"],
+        true,
+        ["oak", 250, 280],
+        130,
+        ["elm"],
+        true,
+        ["oak", 260, 290],
+        2,
+        ["oak", 260, 290],
+        ["elm", "oak"]
+      ]
+    },
+    {
+      "name": "Series ids stay taken",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["book_series", "s", "oak", 0, 30, 100, 2],
+        ["cancel_series", "s", 1],
+        ["book_series", "s", "oak", 0, 30, 100, 2],
+        ["book_series", "t", "oak", 0, 30, 100, 2],
+        ["cancel", "t#1"],
+        ["cancel", "t#1"],
+        ["cancel_series", "t", 1],
+        ["shift_series", "t", 5]
+      ],
+      "expected": [
+        null,
+        true,
+        ["s#1", "s#2"],
+        2,
+        null,
+        ["t#1", "t#2"],
+        true,
+        false,
+        1,
+        false
+      ]
+    }
+  ]
+}

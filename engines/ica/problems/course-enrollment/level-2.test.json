@@ -1,0 +1,283 @@
+{
+  "visible": [
+    {
+      "name": "Schedule lists seats and waitlist positions",
+      "operations": [
+        ["init"],
+        ["add_section", "MA-B", "MATH", 1],
+        ["add_section", "CS-A", "CS", 2],
+        ["enroll", "ann", "CS-A"],
+        ["enroll", "ben", "MA-B"],
+        ["enroll", "cat", "MA-B"],
+        ["enroll", "ann", "MA-B"],
+        ["get_schedule", "ann"],
+        ["get_schedule", "ben"],
+        ["get_schedule", "nobody"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "enrolled",
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        ["CS-A:enrolled", "MA-B:waitlist:2"],
+        ["MA-B:enrolled"],
+        []
+      ]
+    },
+    {
+      "name": "Most requested ranks by demand",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 2],
+        ["add_section", "MA-A", "MATH", 5],
+        ["add_section", "PH-A", "PHYS", 1],
+        ["enroll", "ann", "CS-A"],
+        ["enroll", "ben", "CS-A"],
+        ["enroll", "cat", "CS-A"],
+        ["enroll", "ann", "MA-A"],
+        ["enroll", "ben", "MA-A"],
+        ["enroll", "dan", "PH-A"],
+        ["most_requested", 2],
+        ["most_requested", 10]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "enrolled",
+        "enrolled",
+        "waitlisted",
+        "enrolled",
+        "enrolled",
+        "enrolled",
+        ["CS-A(3)", "MA-A(2)"],
+        ["CS-A(3)", "MA-A(2)", "PH-A(1)"]
+      ]
+    },
+    {
+      "name": "Raising capacity seats the waitlist",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1],
+        ["enroll", "ann", "CS-A"],
+        ["enroll", "ben", "CS-A"],
+        ["enroll", "cat", "CS-A"],
+        ["enroll", "dan", "CS-A"],
+        ["set_capacity", "CS-A", 3],
+        ["get_roster", "CS-A"],
+        ["get_waitlist", "CS-A"],
+        ["set_capacity", "CS-A", 2]
+      ],
+      "expected": [
+        null,
+        true,
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        "waitlisted",
+        true,
+        ["ann", "ben", "cat"],
+        ["dan"],
+        false
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Equal demand: longer waitlist first, then section id",
+      "operations": [
+        ["init"],
+        ["add_section", "S3", "C3", 3],
+        ["add_section", "S2", "C2", 1],
+        ["add_section", "S1", "C1", 3],
+        ["add_section", "S0", "C0", 2],
+        ["enroll", "a", "S3"],
+        ["enroll", "b", "S3"],
+        ["enroll", "c", "S3"],
+        ["enroll", "a", "S2"],
+        ["enroll", "b", "S2"],
+        ["enroll", "c", "S2"],
+        ["enroll", "a", "S1"],
+        ["enroll", "b", "S1"],
+        ["enroll", "c", "S1"],
+        ["most_requested", 4],
+        ["most_requested", 1]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        "enrolled",
+        "enrolled",
+        "enrolled",
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        "enrolled",
+        "enrolled",
+        "enrolled",
+        ["S2(3)", "S1(3)", "S3(3)", "S0(0)"],
+        ["S2(3)"]
+      ]
+    },
+    {
+      "name": "Sections nobody asked for still rank",
+      "operations": [
+        ["init"],
+        ["add_section", "B", "CB", 2],
+        ["add_section", "A", "CA", 2],
+        ["add_section", "C", "CC", 2],
+        ["enroll", "ann", "C"],
+        ["most_requested", 3],
+        ["most_requested", 2]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "enrolled",
+        ["C(1)", "A(0)", "B(0)"],
+        ["C(1)", "A(0)"]
+      ]
+    },
+    {
+      "name": "Capacity cannot drop below seats taken",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 3],
+        ["enroll", "ann", "CS-A"],
+        ["enroll", "ben", "CS-A"],
+        ["set_capacity", "CS-A", 1],
+        ["set_capacity", "CS-A", 2],
+        ["enroll", "cat", "CS-A"],
+        ["set_capacity", "NOPE", 4],
+        ["get_roster", "CS-A"],
+        ["get_waitlist", "CS-A"]
+      ],
+      "expected": [
+        null,
+        true,
+        "enrolled",
+        "enrolled",
+        false,
+        true,
+        "waitlisted",
+        false,
+        ["ann", "ben"],
+        ["cat"]
+      ]
+    },
+    {
+      "name": "Waitlist positions move up after a drop",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1],
+        ["enroll", "ann", "CS-A"],
+        ["enroll", "ben", "CS-A"],
+        ["enroll", "cat", "CS-A"],
+        ["enroll", "dan", "CS-A"],
+        ["get_schedule", "dan"],
+        ["drop", "ben", "CS-A"],
+        ["get_schedule", "dan"],
+        ["drop", "ann", "CS-A"],
+        ["get_schedule", "cat"],
+        ["get_schedule", "dan"],
+        ["get_schedule", "ann"]
+      ],
+      "expected": [
+        null,
+        true,
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        "waitlisted",
+        ["CS-A:waitlist:3"],
+        true,
+        ["CS-A:waitlist:2"],
+        true,
+        ["CS-A:enrolled"],
+        ["CS-A:waitlist:1"],
+        []
+      ]
+    },
+    {
+      "name": "Schedule is sorted by section id",
+      "operations": [
+        ["init"],
+        ["add_section", "ZZ-1", "ZOO", 1],
+        ["add_section", "AA-1", "ART", 1],
+        ["add_section", "MM-1", "MUSIC", 1],
+        ["enroll", "pat", "MM-1"],
+        ["enroll", "ann", "ZZ-1"],
+        ["enroll", "ann", "MM-1"],
+        ["enroll", "ann", "AA-1"],
+        ["get_schedule", "ann"],
+        ["drop", "pat", "MM-1"],
+        ["get_schedule", "ann"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "enrolled",
+        "enrolled",
+        "waitlisted",
+        "enrolled",
+        ["AA-1:enrolled", "MM-1:waitlist:1", "ZZ-1:enrolled"],
+        true,
+        ["AA-1:enrolled", "MM-1:enrolled", "ZZ-1:enrolled"]
+      ]
+    },
+    {
+      "name": "Queries follow drops and capacity changes",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 2],
+        ["add_section", "MA-A", "MATH", 2],
+        ["enroll", "ann", "CS-A"],
+        ["enroll", "ben", "CS-A"],
+        ["enroll", "cat", "CS-A"],
+        ["enroll", "dan", "CS-A"],
+        ["enroll", "dan", "MA-A"],
+        ["enroll", "eve", "MA-A"],
+        ["enroll", "fay", "MA-A"],
+        ["most_requested", 2],
+        ["set_capacity", "CS-A", 3],
+        ["get_schedule", "cat"],
+        ["get_schedule", "dan"],
+        ["drop", "ann", "CS-A"],
+        ["drop", "ben", "CS-A"],
+        ["most_requested", 2],
+        ["get_schedule", "dan"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "enrolled",
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        "enrolled",
+        "enrolled",
+        "waitlisted",
+        ["CS-A(4)", "MA-A(3)"],
+        true,
+        ["CS-A:enrolled"],
+        ["CS-A:waitlist:1", "MA-A:enrolled"],
+        true,
+        true,
+        ["MA-A(3)", "CS-A(2)"],
+        ["CS-A:enrolled", "MA-A:enrolled"]
+      ]
+    }
+  ]
+}

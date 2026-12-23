@@ -1,0 +1,14 @@
+{
+  "title": "Feature Flags",
+  "difficulty": "medium-hard",
+  "tags": [
+    "rules-engine",
+    "staged-rollout",
+    "versioning"
+  ],
+  "time_limit_minutes": 90,
+  "languages": [
+    "python"
+  ],
+  "class_name": "FlagService"
+}

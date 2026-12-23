@@ -1,0 +1,240 @@
+{
+  "visible": [
+    {
+      "name": "Station report",
+      "operations": [
+        ["init"],
+        ["add_locker", "B2", "north", "M"],
+        ["add_locker", "B1", "north", "S"],
+        ["add_locker", "C1", "depot", "L"],
+        ["deliver", "p1", "north", "M"],
+        ["station_report", "north"],
+        ["station_report", "depot"],
+        ["station_report", "ghost"],
+        ["pickup", "north-1"],
+        ["station_report", "north"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "north-1",
+        ["B1:S:-", "B2:M:p1"],
+        ["C1:L:-"],
+        null,
+        "p1",
+        ["B1:S:-", "B2:M:-"]
+      ]
+    },
+    {
+      "name": "Busiest stations",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S"],
+        ["add_locker", "A2", "north", "S"],
+        ["add_locker", "B1", "depot", "S"],
+        ["add_locker", "B2", "depot", "S"],
+        ["add_locker", "C1", "east", "S"],
+        ["deliver", "p1", "north", "S"],
+        ["deliver", "p2", "depot", "S"],
+        ["deliver", "p3", "depot", "S"],
+        ["busiest_stations", 2],
+        ["deliver", "p4", "north", "S"],
+        ["busiest_stations", 3],
+        ["busiest_stations", 1]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        "north-1",
+        "depot-1",
+        "depot-2",
+        ["depot(2)", "north(1)"],
+        "north-2",
+        ["depot(2)", "north(2)", "east(0)"],
+        ["depot(2)"]
+      ]
+    },
+    {
+      "name": "Views follow deliveries and pickups",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S"],
+        ["add_locker", "B1", "depot", "S"],
+        ["add_locker", "B2", "depot", "M"],
+        ["deliver", "p1", "depot", "S"],
+        ["deliver", "p2", "depot", "S"],
+        ["station_report", "depot"],
+        ["busiest_stations", 1],
+        ["pickup", "depot-1"],
+        ["station_report", "depot"],
+        ["busiest_stations", 2]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "depot-1",
+        "depot-2",
+        ["B1:S:p1", "B2:M:p2"],
+        ["depot(2)"],
+        "p1",
+        ["B1:S:-", "B2:M:p2"],
+        ["depot(1)", "north(0)"]
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Busiest stations: ties and pickups",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S"],
+        ["add_locker", "A2", "north", "S"],
+        ["add_locker", "B1", "depot", "S"],
+        ["add_locker", "C1", "east", "S"],
+        ["deliver", "p1", "north", "S"],
+        ["deliver", "p2", "depot", "S"],
+        ["deliver", "p3", "east", "S"],
+        ["busiest_stations", 3],
+        ["deliver", "p4", "north", "S"],
+        ["busiest_stations", 1],
+        ["pickup", "north-1"],
+        ["pickup", "north-2"],
+        ["busiest_stations", 3]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        "north-1",
+        "depot-1",
+        "east-1",
+        ["depot(1)", "east(1)", "north(1)"],
+        "north-2",
+        ["north(2)"],
+        "p1",
+        "p4",
+        ["depot(1)", "east(1)", "north(0)"]
+      ]
+    },
+    {
+      "name": "Report order is by locker id as text",
+      "operations": [
+        ["init"],
+        ["add_locker", "L10", "north", "S"],
+        ["add_locker", "L2", "north", "M"],
+        ["add_locker", "L1", "north", "L"],
+        ["deliver", "p1", "north", "L"],
+        ["station_report", "north"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "north-1",
+        ["L1:L:p1", "L10:S:-", "L2:M:-"]
+      ]
+    },
+    {
+      "name": "Report shows where the delivery rule put each parcel",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S"],
+        ["add_locker", "A2", "north", "S"],
+        ["add_locker", "A3", "north", "M"],
+        ["deliver", "p1", "north", "S"],
+        ["deliver", "p2", "north", "S"],
+        ["deliver", "p3", "north", "S"],
+        ["station_report", "north"],
+        ["pickup", "north-2"],
+        ["deliver", "p4", "north", "M"],
+        ["station_report", "north"],
+        ["deliver", "p5", "north", "S"],
+        ["station_report", "north"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "north-1",
+        "north-2",
+        "north-3",
+        ["A1:S:p1", "A2:S:p2", "A3:M:p3"],
+        "p2",
+        null,
+        ["A1:S:p1", "A2:S:-", "A3:M:p3"],
+        "north-4",
+        ["A1:S:p1", "A2:S:p5", "A3:M:p3"]
+      ]
+    },
+    {
+      "name": "Busiest counts only parcels still stored",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S"],
+        ["add_locker", "A2", "north", "S"],
+        ["add_locker", "B1", "depot", "M"],
+        ["busiest_stations", 5],
+        ["deliver", "p1", "north", "S"],
+        ["deliver", "p2", "north", "S"],
+        ["deliver", "p3", "depot", "M"],
+        ["busiest_stations", 5],
+        ["pickup", "north-1"],
+        ["busiest_stations", 1],
+        ["pickup", "depot-1"],
+        ["busiest_stations", 2]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        ["depot(0)", "north(0)"],
+        "north-1",
+        "north-2",
+        "depot-1",
+        ["north(2)", "depot(1)"],
+        "p1",
+        ["depot(1)"],
+        "p3",
+        ["north(1)", "depot(0)"]
+      ]
+    },
+    {
+      "name": "Station ids compare as text in ties",
+      "operations": [
+        ["init"],
+        ["add_locker", "X1", "s10", "S"],
+        ["add_locker", "X2", "s2", "S"],
+        ["add_locker", "X3", "s1", "S"],
+        ["deliver", "p1", "s2", "S"],
+        ["busiest_stations", 3],
+        ["deliver", "p2", "s10", "S"],
+        ["busiest_stations", 2],
+        ["station_report", "s1"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "s2-1",
+        ["s2(1)", "s1(0)", "s10(0)"],
+        "s10-1",
+        ["s10(1)", "s2(1)"],
+        ["X3:S:-"]
+      ]
+    }
+  ]
+}

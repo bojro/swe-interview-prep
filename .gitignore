@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.next/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db
+*.sqlite3
+.DS_Store
+*.local
+.env
+.env.*
+
+# The user's own folder: dates, profile, stories, debriefs, backups. It is created
+# from templates/my by `npm start` and must never be committed.
+/my/
+.preview/
+
+# Build-from-prompt attempts are the user's own work (made by `./run.sh new <prompt-number>`).
+# Only the two files the kit ships in that workspace are tracked.
+/engines/ai-assisted/build-from-prompt/workspace/*
+!/engines/ai-assisted/build-from-prompt/workspace/CLAUDE.md
+!/engines/ai-assisted/build-from-prompt/workspace/.gitkeep

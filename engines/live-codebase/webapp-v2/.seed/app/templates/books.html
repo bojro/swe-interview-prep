@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Books - Marginalia{% endblock %}
+{% block content %}
+<h1>Books</h1>
+{% if books %}
+<table>
+  <tr><th>Title</th><th>Author</th><th>Year</th><th>Price</th><th>Stock</th></tr>
+  {% for book in books %}
+  <tr>
+    <td><a href="{{ url_for('pages.book_detail', book_id=book.id) }}">{{ book.title }}</a></td>
+    <td>{{ book.author.name }}</td>
+    <td>{{ book.published_year or "" }}</td>
+    <td>${{ book.price }}</td>
+    <td>{{ book.stock }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="empty">The catalogue is empty.</p>
+{% endif %}
+{% endblock %}

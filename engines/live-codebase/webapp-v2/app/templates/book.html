@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} - Marginalia{% endblock %}
+{% block content %}
+<h1>{{ book.title }}</h1>
+<p>by {{ book.author.name }}{% if book.published_year %}, {{ book.published_year }}{% endif %}</p>
+<p>ISBN {{ book.isbn }} &middot; ${{ book.price }} &middot;
+  {% if book.stock > 0 %}{{ book.stock }} in stock{% else %}out of stock{% endif %}</p>
+
+<h2>Reviews
+  {% if average is not none %}<small class="muted">average {{ "%.1f"|format(average) }} from {{ reviews|length }}</small>{% endif %}
+</h2>
+{% if reviews %}
+<ul>
+  {% for review in reviews %}
+  <li><strong>{{ review.rating }}/5</strong> {{ review.reviewer }}{% if review.body %}: {{ review.body }}{% endif %}
+    <span class="muted">({{ review.created_at.strftime("%b %d, %Y") }})</span></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No reviews yet. Be the first.</p>
+{% endif %}
+
+<h3>Add a review</h3>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url_for('pages.post_review', book_id=book.id) }}">
+  <label>Your name <input name="reviewer" value="{{ form.reviewer if form else '' }}"></label>
+  <label>Rating
+    <select name="rating">
+      {% for n in [5, 4, 3, 2, 1] %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Review <textarea name="body" rows="3" cols="50">{{ form.body if form else '' }}</textarea></label>
+  <button type="submit">Post review</button>
+</form>
+{% endblock %}

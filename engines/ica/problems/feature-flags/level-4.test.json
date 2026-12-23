@@ -1,0 +1,294 @@
+{
+  "visible": [
+    {
+      "name": "Every configuration change is a new version",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false, 1],
+        ["add_rule", "dark", "r1", "plan", "pro", true, 5, 2],
+        ["set_enabled", "dark", true, 3],
+        ["add_rule", "dark", "r2", "plan", "free", false, 5, 4],
+        ["get_versions", "dark", 5],
+        ["get_versions", "ghost", 5]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        ["1:1:created", "2:2:add_rule", "3:3:set_enabled", "4:4:add_rule"],
+        null
+      ]
+    },
+    {
+      "name": "Rollback restores the rules and the default",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false, 1],
+        ["set_user", "ann", {"plan": "pro"}, 1],
+        ["add_rule", "dark", "r1", "plan", "pro", true, 5, 2],
+        ["set_enabled", "dark", true, 3],
+        ["add_rule", "dark", "r2", "plan", "pro", false, 9, 4],
+        ["explain", "dark", "ann", 5],
+        ["rollback", "dark", 2, 10],
+        ["explain", "dark", "ann", 10],
+        ["is_enabled", "dark", "ben", 10],
+        ["get_versions", "dark", 10]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        "rule:r2",
+        true,
+        "rule:r1",
+        false,
+        ["1:1:created", "2:2:add_rule", "3:3:set_enabled", "4:4:add_rule", "5:10:rollback"]
+      ]
+    },
+    {
+      "name": "A finished rollout is a version stamped with the time it finished",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false, 1],
+        ["start_rollout", "dark", [[0, 50], [30, 100]], 5],
+        ["get_versions", "dark", 20],
+        ["add_rule", "dark", "r1", "plan", "pro", false, 5, 50],
+        ["get_versions", "dark", 50]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        ["1:1:created"],
+        true,
+        ["1:1:created", "2:35:rollout_complete", "3:50:add_rule"]
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Rollback needs an earlier version that exists",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false, 1],
+        ["set_user", "ann", {"plan": "pro"}, 1],
+        ["add_rule", "dark", "r1", "plan", "pro", true, 5, 2],
+        ["rollback", "ghost", 1, 3],
+        ["rollback", "dark", 0, 3],
+        ["rollback", "dark", 2, 3],
+        ["rollback", "dark", 3, 3],
+        ["get_versions", "dark", 3],
+        ["rollback", "dark", 1, 4],
+        ["explain", "dark", "ann", 4],
+        ["rollback", "dark", 3, 5],
+        ["rollback", "dark", 2, 6],
+        ["explain", "dark", "ann", 6],
+        ["get_versions", "dark", 6]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        ["1:1:created", "2:2:add_rule"],
+        true,
+        "default",
+        false,
+        true,
+        "rule:r1",
+        ["1:1:created", "2:2:add_rule", "3:4:rollback", "4:6:rollback"]
+      ]
+    },
+    {
+      "name": "Rollback ends a rollout in progress",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false, 1],
+        ["add_rule", "dark", "r1", "plan", "pro", true, 5, 2],
+        ["start_rollout", "dark", [[0, 25], [60, 50], [120, 100]], 10],
+        ["is_enabled", "dark", "ida", 11],
+        ["rollback", "dark", 1, 12],
+        ["is_enabled", "dark", "ida", 12],
+        ["pause_rollout", "dark", 13],
+        ["get_versions", "dark", 300],
+        ["start_rollout", "dark", [[0, 25], [60, 50], [120, 100]], 301],
+        ["explain", "dark", "ida", 301]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        ["1:1:created", "2:2:add_rule", "3:12:rollback"],
+        true,
+        "rollout"
+      ]
+    },
+    {
+      "name": "Only successful configuration changes make versions",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false, 1],
+        ["create_flag", "dark", true, 2],
+        ["add_rule", "dark", "r1", "plan", "pro", true, 5, 3],
+        ["add_rule", "dark", "r1", "plan", "free", true, 5, 4],
+        ["set_override", "dark", "ann", true, 6],
+        ["set_override", "dark", "ann", null, 7],
+        ["set_user", "ann", {"plan": "pro"}, 8],
+        ["start_rollout", "dark", [[0, 25], [60, 50], [120, 100]], 9],
+        ["pause_rollout", "dark", 10],
+        ["set_enabled", "dark", false, 11],
+        ["set_enabled", "dark", false, 12],
+        ["rollback", "dark", 9, 13],
+        ["get_versions", "dark", 14]
+      ],
+      "expected": [
+        null,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        ["1:1:created", "2:3:add_rule", "3:11:set_enabled", "4:12:set_enabled"]
+      ]
+    },
+    {
+      "name": "A rollback can itself be rolled back",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false, 1],
+        ["set_user", "ann", {"plan": "pro"}, 1],
+        ["add_rule", "dark", "r1", "plan", "pro", true, 5, 2],
+        ["add_rule", "dark", "r2", "plan", "pro", false, 9, 3],
+        ["explain", "dark", "ann", 3],
+        ["rollback", "dark", 2, 4],
+        ["explain", "dark", "ann", 4],
+        ["add_rule", "dark", "r2", "plan", "pro", true, 1, 5],
+        ["explain", "dark", "ann", 5],
+        ["rollback", "dark", 3, 6],
+        ["explain", "dark", "ann", 6],
+        ["get_versions", "dark", 6]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        "rule:r2",
+        true,
+        "rule:r1",
+        true,
+        "rule:r1",
+        true,
+        "rule:r2",
+        ["1:1:created", "2:2:add_rule", "3:3:add_rule", "4:4:rollback", "5:5:add_rule", "6:6:rollback"]
+      ]
+    },
+    {
+      "name": "A paused rollout finishes late and is stamped late",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false, 1],
+        ["start_rollout", "dark", [[0, 50], [30, 100]], 10],
+        ["pause_rollout", "dark", 20],
+        ["resume_rollout", "dark", 100],
+        ["get_versions", "dark", 119],
+        ["get_versions", "dark", 500],
+        ["rollback", "dark", 1, 501],
+        ["is_enabled", "dark", "yul", 501],
+        ["start_rollout", "dark", [[0, 50], [30, 100]], 502],
+        ["get_versions", "dark", 532]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        ["1:1:created"],
+        ["1:1:created", "2:120:rollout_complete"],
+        true,
+        false,
+        true,
+        ["1:1:created", "2:120:rollout_complete", "3:501:rollback", "4:532:rollout_complete"]
+      ]
+    },
+    {
+      "name": "A rollout that finishes by the call's timestamp counts as a version first",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false, 1],
+        ["add_rule", "dark", "r1", "plan", "pro", true, 5, 2],
+        ["start_rollout", "dark", [[0, 50], [30, 100]], 10],
+        ["rollback", "dark", 2, 39],
+        ["rollback", "dark", 2, 40],
+        ["get_versions", "dark", 40],
+        ["is_enabled", "dark", "yul", 40],
+        ["start_rollout", "dark", [[0, 50], [30, 100]], 41]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        true,
+        ["1:1:created", "2:2:add_rule", "3:40:rollout_complete", "4:40:rollback"],
+        false,
+        true
+      ]
+    },
+    {
+      "name": "Overrides and users survive a rollback",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false, 1],
+        ["set_override", "dark", "ann", true, 2],
+        ["set_user", "ben", {"plan": "pro"}, 2],
+        ["set_enabled", "dark", true, 3],
+        ["add_rule", "dark", "r1", "plan", "pro", false, 5, 4],
+        ["rollback", "dark", 1, 5],
+        ["is_enabled", "dark", "ann", 5],
+        ["explain", "dark", "ben", 5],
+        ["rollback", "dark", 3, 6],
+        ["explain", "dark", "ben", 6],
+        ["explain", "dark", "ann", 6]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        "default",
+        true,
+        "rule:r1",
+        "override"
+      ]
+    }
+  ]
+}

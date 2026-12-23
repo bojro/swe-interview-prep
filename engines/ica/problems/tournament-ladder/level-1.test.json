@@ -1,0 +1,249 @@
+{
+  "visible": [
+    {
+      "name": "Register players and record a match",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["record_match", "m1", "ana", "bo", 10],
+        ["get_match", "m1"],
+        ["get_record", "ana"],
+        ["get_record", "bo"],
+        ["get_record", "cy"]
+      ],
+      "expected": [
+        null,
+        true,
+        false,
+        true,
+        true,
+        ["ana", "bo", 10],
+        [1, 0],
+        [0, 1],
+        null
+      ]
+    },
+    {
+      "name": "Rejected matches",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["record_match", "m1", "ana", "cy", 10],
+        ["record_match", "m1", "cy", "ana", 10],
+        ["record_match", "m1", "ana", "ana", 10],
+        ["get_match", "m1"],
+        ["record_match", "m1", "ana", "bo", 10],
+        ["record_match", "m1", "bo", "ana", 20],
+        ["get_record", "ana"],
+        ["get_match", "m1"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        false,
+        false,
+        null,
+        true,
+        false,
+        [1, 0],
+        ["ana", "bo", 10]
+      ]
+    },
+    {
+      "name": "Records add up",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["add_player", "cy"],
+        ["record_match", "m1", "ana", "bo", 1],
+        ["record_match", "m2", "ana", "cy", 2],
+        ["record_match", "m3", "bo", "ana", 3],
+        ["record_match", "m4", "cy", "bo", 4],
+        ["get_record", "ana"],
+        ["get_record", "bo"],
+        ["get_record", "cy"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        [2, 1],
+        [1, 2],
+        [1, 1]
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Unknown lookups",
+      "operations": [
+        ["init"],
+        ["get_match", "nope"],
+        ["get_record", "nope"],
+        ["add_player", "ana"],
+        ["get_record", "ana"]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        true,
+        [0, 0]
+      ]
+    },
+    {
+      "name": "A rejected match leaves nothing behind",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["record_match", "m1", "ana", "zed", 3],
+        ["get_record", "ana"],
+        ["record_match", "m1", "ana", "bo", 3],
+        ["get_match", "m1"],
+        ["get_record", "bo"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        [0, 0],
+        true,
+        ["ana", "bo", 3],
+        [0, 1]
+      ]
+    },
+    {
+      "name": "Rematches",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["record_match", "m1", "ana", "bo", 1],
+        ["record_match", "m2", "ana", "bo", 2],
+        ["record_match", "m3", "bo", "ana", 3],
+        ["record_match", "m4", "ana", "bo", 4],
+        ["get_record", "ana"],
+        ["get_record", "bo"],
+        ["get_match", "m3"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        [3, 1],
+        [1, 3],
+        ["bo", "ana", 3]
+      ]
+    },
+    {
+      "name": "Match ids are unique across all players",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["add_player", "cy"],
+        ["add_player", "dee"],
+        ["record_match", "m1", "ana", "bo", 1],
+        ["record_match", "m1", "cy", "dee", 2],
+        ["get_record", "cy"],
+        ["record_match", "m2", "cy", "dee", 2],
+        ["get_match", "m1"],
+        ["get_match", "m2"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        [0, 0],
+        true,
+        ["ana", "bo", 1],
+        ["cy", "dee", 2]
+      ]
+    },
+    {
+      "name": "Players registered after matches were played",
+      "operations": [
+        ["init"],
+        ["add_player", "ana"],
+        ["add_player", "bo"],
+        ["record_match", "m1", "ana", "bo", 1],
+        ["add_player", "cy"],
+        ["record_match", "m2", "cy", "ana", 2],
+        ["get_record", "cy"],
+        ["get_record", "ana"],
+        ["add_player", "cy"],
+        ["get_match", "m2"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        [1, 0],
+        [1, 1],
+        false,
+        ["cy", "ana", 2]
+      ]
+    },
+    {
+      "name": "A full round robin",
+      "operations": [
+        ["init"],
+        ["add_player", "a"],
+        ["add_player", "b"],
+        ["add_player", "c"],
+        ["add_player", "d"],
+        ["record_match", "m1", "a", "b", 1],
+        ["record_match", "m2", "c", "d", 2],
+        ["record_match", "m3", "a", "c", 3],
+        ["record_match", "m4", "b", "d", 4],
+        ["record_match", "m5", "a", "d", 5],
+        ["record_match", "m6", "c", "b", 6],
+        ["get_record", "a"],
+        ["get_record", "b"],
+        ["get_record", "c"],
+        ["get_record", "d"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        [3, 0],
+        [1, 2],
+        [2, 1],
+        [0, 3]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,313 @@
+{
+  "visible": [
+    {
+      "name": "Closing and reopening an empty locker",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["add_locker", "A2", "north", "S", 0],
+        ["close_locker", "A1", 1],
+        ["close_locker", "A1", 2],
+        ["close_locker", "ZZ", 2],
+        ["station_report", "north", 2],
+        ["deliver", "p1", "north", "S", 3],
+        ["locate", "p1", 3],
+        ["deliver", "p2", "north", "S", 4],
+        ["reopen_locker", "A1", 5],
+        ["reopen_locker", "A1", 5],
+        ["deliver", "p2", "north", "S", 6]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        [],
+        null,
+        null,
+        ["A1:S:closed", "A2:S:-"],
+        "north-1",
+        "A2",
+        null,
+        true,
+        false,
+        "north-2"
+      ]
+    },
+    {
+      "name": "Closing a full locker moves the parcel",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["add_locker", "A2", "north", "M", 0],
+        ["add_locker", "A3", "north", "L", 0],
+        ["deliver", "p1", "north", "S", 1],
+        ["close_locker", "A1", 2],
+        ["locate", "p1", 2],
+        ["pickup", "north-1", 3],
+        ["deliver", "p2", "north", "M", 4],
+        ["close_locker", "A2", 5],
+        ["station_report", "north", 5]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "north-1",
+        ["p1", "A2"],
+        "A2",
+        "p1",
+        "north-2",
+        ["p2", "A3"],
+        ["A1:S:closed", "A2:M:closed", "A3:L:p2"]
+      ]
+    },
+    {
+      "name": "With nowhere to go the parcel waits",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "M", 0],
+        ["add_locker", "A2", "north", "S", 0],
+        ["deliver", "p1", "north", "M", 1],
+        ["close_locker", "A1", 2],
+        ["parcel_status", "p1", 2],
+        ["locate", "p1", 2],
+        ["pickup", "north-1", 2],
+        ["reopen_locker", "A1", 3],
+        ["parcel_status", "p1", 3],
+        ["locate", "p1", 3],
+        ["pickup", "north-1", 4]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "north-1",
+        ["p1", null],
+        "waiting",
+        null,
+        null,
+        true,
+        "stored",
+        "A1",
+        "p1"
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Waiting parcels are placed in delivery order",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["add_locker", "A2", "north", "S", 0],
+        ["add_locker", "A3", "north", "S", 0],
+        ["deliver", "p1", "north", "S", 1],
+        ["deliver", "p2", "north", "S", 2],
+        ["deliver", "p3", "north", "S", 3],
+        ["close_locker", "A2", 4],
+        ["close_locker", "A1", 5],
+        ["pickup", "north-3", 6],
+        ["locate", "p1", 6],
+        ["parcel_status", "p2", 6],
+        ["add_locker", "A4", "north", "M", 7],
+        ["locate", "p2", 7],
+        ["station_report", "north", 7]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "north-1",
+        "north-2",
+        "north-3",
+        ["p2", null],
+        ["p1", null],
+        "p3",
+        "A3",
+        "waiting",
+        true,
+        "A4",
+        ["A1:S:closed", "A2:S:closed", "A3:S:p1", "A4:M:p2"]
+      ]
+    },
+    {
+      "name": "A waiting parcel that fits nowhere is passed over",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "L", 0],
+        ["add_locker", "A2", "north", "S", 0],
+        ["add_locker", "A3", "north", "S", 0],
+        ["deliver", "p1", "north", "L", 1],
+        ["deliver", "p2", "north", "S", 2],
+        ["deliver", "p3", "north", "S", 3],
+        ["close_locker", "A1", 4],
+        ["close_locker", "A2", 5],
+        ["pickup", "north-3", 6],
+        ["parcel_status", "p1", 6],
+        ["locate", "p2", 6],
+        ["deliver", "p4", "north", "L", 7],
+        ["reopen_locker", "A1", 8],
+        ["locate", "p1", 8],
+        ["parcel_status", "p1", 8]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "north-1",
+        "north-2",
+        "north-3",
+        ["p1", null],
+        ["p2", null],
+        "p3",
+        "waiting",
+        "A3",
+        null,
+        true,
+        "A1",
+        "stored"
+      ]
+    },
+    {
+      "name": "Waiting parcels still expire",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["deliver", "p1", "north", "S", 0, 10],
+        ["close_locker", "A1", 5],
+        ["parcel_status", "p1", 9],
+        ["extend", "p1", 5, 9],
+        ["parcel_status", "p1", 14],
+        ["reopen_locker", "A1", 15],
+        ["parcel_status", "p1", 15],
+        ["station_report", "north", 15],
+        ["pickup", "north-1", 15]
+      ],
+      "expected": [
+        null,
+        true,
+        "north-1",
+        ["p1", null],
+        "waiting",
+        15,
+        "waiting",
+        true,
+        "expired",
+        ["A1:S:-"],
+        null
+      ]
+    },
+    {
+      "name": "Placement happens at the start of a call, not when a deadline passed",
+      "operations": [
+        ["init"],
+        ["add_locker", "X", "north", "M", 0],
+        ["add_locker", "Y", "north", "S", 0],
+        ["deliver", "a", "north", "M", 0, 10],
+        ["deliver", "b", "north", "S", 0, 11],
+        ["add_locker", "Z1", "north", "S", 0],
+        ["add_locker", "Z2", "north", "S", 0],
+        ["deliver", "w1", "north", "S", 1],
+        ["deliver", "w2", "north", "S", 2],
+        ["close_locker", "Z1", 3],
+        ["close_locker", "Z2", 4],
+        ["locate", "w1", 15],
+        ["locate", "w2", 15],
+        ["parcel_status", "a", 15],
+        ["station_report", "north", 15]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "north-1",
+        "north-2",
+        true,
+        true,
+        "north-3",
+        "north-4",
+        ["w1", null],
+        ["w2", null],
+        "Y",
+        "X",
+        "expired",
+        ["X:M:w2", "Y:S:w1", "Z1:S:closed", "Z2:S:closed"]
+      ]
+    },
+    {
+      "name": "Closed lockers in the earlier views",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["add_locker", "A2", "north", "M", 0],
+        ["add_locker", "B1", "depot", "S", 0],
+        ["deliver", "p1", "north", "S", 1],
+        ["close_locker", "A2", 2],
+        ["deliver", "p2", "north", "M", 3],
+        ["station_report", "north", 3],
+        ["close_locker", "A1", 5],
+        ["busiest_stations", 2, 5],
+        ["station_report", "north", 5],
+        ["add_locker", "A7", "north", "S", 7],
+        ["locate", "p1", 7],
+        ["busiest_stations", 1, 7],
+        ["pickup", "north-1", 8]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "north-1",
+        [],
+        null,
+        ["A1:S:p1", "A2:M:closed"],
+        ["p1", null],
+        ["depot(0)", "north(0)"],
+        ["A1:S:closed", "A2:M:closed"],
+        true,
+        "A7",
+        ["north(1)"],
+        "p1"
+      ]
+    },
+    {
+      "name": "Expiry hands a locker to the next waiting parcel",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["add_locker", "A2", "north", "S", 0],
+        ["deliver", "p1", "north", "S", 1, 20],
+        ["deliver", "p2", "north", "S", 2],
+        ["close_locker", "A1", 3],
+        ["close_locker", "A2", 4],
+        ["reopen_locker", "A2", 5],
+        ["locate", "p1", 5],
+        ["parcel_status", "p2", 5],
+        ["parcel_status", "p1", 21],
+        ["locate", "p2", 21],
+        ["pickup", "north-2", 22],
+        ["reopen_locker", "ZZ", 22]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "north-1",
+        "north-2",
+        ["p1", null],
+        ["p2", null],
+        true,
+        "A2",
+        "waiting",
+        "expired",
+        "A2",
+        "p2",
+        false
+      ]
+    }
+  ]
+}

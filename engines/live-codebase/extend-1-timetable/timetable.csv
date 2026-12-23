@@ -1,0 +1,19 @@
+route,stop,time
+# Spring timetable, weekdays. Exported from the planning sheet.
+7,Market Square,06:00
+7,Market Square,06:30
+7,Market Square,07:00
+7,Market Square,08:00
+7,Market Square,08:30
+7,Market Square,09:00
+12,Station,06:15
+12,Station,06:45
+12,Station,07:15
+12,Station,07:45
+12,Station,08:15
+N9,Harbour,22:00
+N9,Harbour,22:30
+N9,Harbour,23:00
+N9,Harbour,23:30
+# March review: extra trip on the 7 to fill the hour after 07:00
+7,Market Square,07:30

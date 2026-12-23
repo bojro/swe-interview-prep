@@ -1,0 +1,269 @@
+{
+  "visible": [
+    {
+      "name": "A rule matches a user attribute",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["set_user", "ann", {"plan": "pro"}],
+        ["add_rule", "dark", "r1", "plan", "pro", true, 10],
+        ["is_enabled", "dark", "ann"],
+        ["is_enabled", "dark", "ben"],
+        ["explain", "dark", "ann"],
+        ["explain", "dark", "ben"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        "rule:r1",
+        "default"
+      ]
+    },
+    {
+      "name": "Rules are tried from the highest priority down",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["set_user", "ann", {"plan": "pro", "country": "CA"}],
+        ["add_rule", "dark", "pro-on", "plan", "pro", true, 5],
+        ["explain", "dark", "ann"],
+        ["add_rule", "dark", "ca-off", "country", "CA", false, 9],
+        ["add_rule", "dark", "staff-on", "team", "staff", true, 20],
+        ["is_enabled", "dark", "ann"],
+        ["explain", "dark", "ann"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "rule:pro-on",
+        true,
+        true,
+        false,
+        "rule:ca-off"
+      ]
+    },
+    {
+      "name": "An override beats every rule",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["set_user", "ann", {"plan": "pro"}],
+        ["add_rule", "dark", "r1", "plan", "pro", true, 10],
+        ["set_override", "dark", "ann", false],
+        ["is_enabled", "dark", "ann"],
+        ["explain", "dark", "ann"],
+        ["set_override", "dark", "ann", null],
+        ["explain", "dark", "ann"],
+        ["is_enabled", "dark", "ann"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        "override",
+        true,
+        "rule:r1",
+        true
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Equal priority is settled by rule id",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["set_user", "ann", {"plan": "pro", "country": "CA"}],
+        ["add_rule", "dark", "m-rule", "plan", "pro", true, 5],
+        ["explain", "dark", "ann"],
+        ["add_rule", "dark", "z-rule", "country", "CA", false, 5],
+        ["explain", "dark", "ann"],
+        ["add_rule", "dark", "b-rule", "country", "CA", false, 5],
+        ["explain", "dark", "ann"],
+        ["add_rule", "dark", "a-rule", "plan", "free", true, 5],
+        ["explain", "dark", "ann"],
+        ["is_enabled", "dark", "ann"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "rule:m-rule",
+        true,
+        "rule:m-rule",
+        true,
+        "rule:b-rule",
+        true,
+        "rule:b-rule",
+        false
+      ]
+    },
+    {
+      "name": "Rule ids are per flag",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["create_flag", "beta", false],
+        ["set_user", "ann", {"plan": "free"}],
+        ["add_rule", "dark", "r1", "plan", "pro", true, 1],
+        ["add_rule", "dark", "r1", "plan", "free", true, 2],
+        ["add_rule", "beta", "r1", "plan", "free", true, 2],
+        ["add_rule", "ghost", "r1", "plan", "pro", true, 1],
+        ["explain", "dark", "ann"],
+        ["explain", "beta", "ann"],
+        ["explain", "ghost", "ann"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        "default",
+        "rule:r1",
+        null
+      ]
+    },
+    {
+      "name": "Setting a user replaces all of their attributes",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["add_rule", "dark", "r1", "plan", "pro", true, 1],
+        ["set_user", "ann", {"plan": "pro", "country": "CA"}],
+        ["is_enabled", "dark", "ann"],
+        ["set_user", "ann", {"country": "CA"}],
+        ["is_enabled", "dark", "ann"],
+        ["explain", "dark", "ann"],
+        ["set_user", "ann", {"plan": "Pro"}],
+        ["is_enabled", "dark", "ann"],
+        ["set_user", "ben", {}],
+        ["is_enabled", "dark", "ben"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        "default",
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "A rule can switch a flag off",
+      "operations": [
+        ["init"],
+        ["create_flag", "beta", true],
+        ["set_user", "ann", {"country": "CA"}],
+        ["add_rule", "beta", "ca-off", "country", "CA", false, 1],
+        ["is_enabled", "beta", "ann"],
+        ["explain", "beta", "ann"],
+        ["is_enabled", "beta", "stranger"],
+        ["explain", "beta", "stranger"],
+        ["set_enabled", "beta", false],
+        ["explain", "beta", "ann"],
+        ["is_enabled", "beta", "stranger"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        "rule:ca-off",
+        true,
+        "default",
+        true,
+        "rule:ca-off",
+        false
+      ]
+    },
+    {
+      "name": "An override works for a user who was never registered",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["add_rule", "dark", "r1", "plan", "pro", false, 1],
+        ["set_override", "dark", "ghost-user", true],
+        ["explain", "dark", "ghost-user"],
+        ["is_enabled", "dark", "ghost-user"],
+        ["set_user", "ghost-user", {"plan": "pro"}],
+        ["explain", "dark", "ghost-user"],
+        ["set_override", "dark", "ghost-user", null],
+        ["explain", "dark", "ghost-user"],
+        ["is_enabled", "dark", "ghost-user"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "override",
+        true,
+        true,
+        "override",
+        true,
+        "rule:r1",
+        false
+      ]
+    },
+    {
+      "name": "Several rules, several users",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["set_user", "ann", {"plan": "pro", "team": "staff"}],
+        ["set_user", "ben", {"plan": "free"}],
+        ["set_user", "cat", {"team": "staff"}],
+        ["add_rule", "dark", "free-off", "plan", "free", false, 3],
+        ["add_rule", "dark", "staff-on", "team", "staff", true, 7],
+        ["add_rule", "dark", "pro-off", "plan", "pro", false, 7],
+        ["explain", "dark", "ann"],
+        ["is_enabled", "dark", "ann"],
+        ["explain", "dark", "ben"],
+        ["explain", "dark", "cat"],
+        ["is_enabled", "dark", "cat"],
+        ["set_enabled", "dark", true],
+        ["is_enabled", "dark", "ben"],
+        ["is_enabled", "dark", "dee"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        "rule:pro-off",
+        false,
+        "rule:free-off",
+        "rule:staff-on",
+        true,
+        true,
+        false,
+        true
+      ]
+    }
+  ]
+}

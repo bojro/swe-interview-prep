@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Venues{% endblock %}
+{% block content %}
+<h1>Venues</h1>
+<table>
+  <tr><th>Venue</th><th>City</th><th>Capacity</th></tr>
+  {% for v in venues %}
+  <tr>
+    <td><a href="{{ url_for('views.venue_detail', venue_id=v.id) }}">{{ v.name }}</a></td>
+    <td>{{ v.city }}</td>
+    <td>{{ v.capacity }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

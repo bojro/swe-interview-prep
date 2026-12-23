@@ -1,0 +1,44 @@
+--- a/cache.py
++++ b/cache.py
+@@ -3,12 +3,13 @@
+ 
+ 
+ class Entry:
+-    """One cached value and the time it was last touched."""
+-    __slots__ = ("value", "stamp")
++    """One cached value, when it came from the source, and when it was last read."""
++    __slots__ = ("value", "fetched_at", "used_at")
+ 
+-    def __init__(self, value, stamp):
++    def __init__(self, value, now):
+         self.value = value
+-        self.stamp = stamp
++        self.fetched_at = now       # decides freshness; never moves
++        self.used_at = now          # decides eviction; moves on every read
+ 
+ 
+ class Stats:
+@@ -35,7 +36,7 @@
+         now = self._clock.now()
+         entry = self._entries.get(key)
+         if entry is not None and self._is_fresh(entry, now):
+-            entry.stamp = now               # in use, so not a candidate for eviction
++            entry.used_at = now             # in use, so not a candidate for eviction
+             self.stats.hits += 1
+             return entry.value
+         value = self._source.lookup(key)
+@@ -49,12 +50,12 @@
+         self._entries.pop(key, None)
+ 
+     def _is_fresh(self, entry, now):
+-        return now - entry.stamp < self.ttl
++        return now - entry.fetched_at < self.ttl
+ 
+     def _evict(self):
+         """Over capacity: drop whichever entries have gone longest without being touched."""
+         while len(self._entries) > self.capacity:
+-            coldest = min(self._entries, key=lambda k: self._entries[k].stamp)
++            coldest = min(self._entries, key=lambda k: self._entries[k].used_at)
+             del self._entries[coldest]
+             self.stats.evictions += 1
+ 

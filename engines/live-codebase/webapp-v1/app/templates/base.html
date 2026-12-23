@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Pegboard{% endblock %}</title>
+  <style>
+    body { font-family: Georgia, serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    nav a { margin-right: 1rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #ddd; }
+    th { background: #f3f3f3; }
+    .muted { color: #777; }
+    .overdue { color: #a33; font-weight: bold; }
+    .flash { padding: .5rem .8rem; margin: 1rem 0; background: #eef5ea; border: 1px solid #b9d3ad; }
+    .flash.error { background: #f9ecec; border-color: #dcb1b1; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('views.tool_list') }}">Tools</a>
+    <a href="{{ url_for('views.member_list') }}">Members</a>
+  </nav>
+  {% for kind, message in get_flashed_messages(with_categories=true) %}
+  <p class="flash {{ kind }}">{{ message }}</p>
+  {% endfor %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

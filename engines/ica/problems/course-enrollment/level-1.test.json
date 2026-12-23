@@ -1,0 +1,244 @@
+{
+  "visible": [
+    {
+      "name": "Seats fill, then the waitlist starts",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 2],
+        ["enroll", "ann", "CS-A"],
+        ["enroll", "ben", "CS-A"],
+        ["enroll", "cat", "CS-A"],
+        ["get_roster", "CS-A"],
+        ["get_waitlist", "CS-A"]
+      ],
+      "expected": [
+        null,
+        true,
+        "enrolled",
+        "enrolled",
+        "waitlisted",
+        ["ann", "ben"],
+        ["cat"]
+      ]
+    },
+    {
+      "name": "Dropping a seat promotes the front of the waitlist",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1],
+        ["enroll", "ann", "CS-A"],
+        ["enroll", "ben", "CS-A"],
+        ["enroll", "cat", "CS-A"],
+        ["drop", "ann", "CS-A"],
+        ["get_roster", "CS-A"],
+        ["get_waitlist", "CS-A"]
+      ],
+      "expected": [
+        null,
+        true,
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        true,
+        ["ben"],
+        ["cat"]
+      ]
+    },
+    {
+      "name": "One place per course",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 3],
+        ["add_section", "CS-B", "CS", 3],
+        ["add_section", "MA-A", "MATH", 3],
+        ["enroll", "ann", "CS-A"],
+        ["enroll", "ann", "CS-B"],
+        ["enroll", "ann", "CS-A"],
+        ["enroll", "ann", "MA-A"],
+        ["get_roster", "CS-B"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "enrolled",
+        null,
+        null,
+        "enrolled",
+        []
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Duplicate section id is rejected and changes nothing",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1],
+        ["enroll", "ann", "CS-A"],
+        ["add_section", "CS-A", "MATH", 5],
+        ["enroll", "ben", "CS-A"],
+        ["get_roster", "CS-A"],
+        ["get_waitlist", "CS-A"]
+      ],
+      "expected": [
+        null,
+        true,
+        "enrolled",
+        false,
+        "waitlisted",
+        ["ann"],
+        ["ben"]
+      ]
+    },
+    {
+      "name": "Unknown section",
+      "operations": [
+        ["init"],
+        ["enroll", "ann", "NOPE"],
+        ["drop", "ann", "NOPE"],
+        ["get_roster", "NOPE"],
+        ["get_waitlist", "NOPE"]
+      ],
+      "expected": [
+        null,
+        null,
+        false,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "Leaving the waitlist keeps the others in order",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1],
+        ["enroll", "ann", "CS-A"],
+        ["enroll", "ben", "CS-A"],
+        ["enroll", "cat", "CS-A"],
+        ["enroll", "dan", "CS-A"],
+        ["drop", "cat", "CS-A"],
+        ["get_waitlist", "CS-A"],
+        ["get_roster", "CS-A"]
+      ],
+      "expected": [
+        null,
+        true,
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        "waitlisted",
+        true,
+        ["ben", "dan"],
+        ["ann"]
+      ]
+    },
+    {
+      "name": "Dropping without a place",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 2],
+        ["add_section", "CS-B", "CS", 2],
+        ["drop", "ann", "CS-A"],
+        ["enroll", "ann", "CS-A"],
+        ["drop", "ann", "CS-B"],
+        ["drop", "ann", "CS-A"],
+        ["drop", "ann", "CS-A"],
+        ["get_roster", "CS-A"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        "enrolled",
+        false,
+        true,
+        false,
+        []
+      ]
+    },
+    {
+      "name": "Roster is alphabetical, waitlist is first come first served",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 3],
+        ["enroll", "zed", "CS-A"],
+        ["enroll", "amy", "CS-A"],
+        ["enroll", "moe", "CS-A"],
+        ["enroll", "zoe", "CS-A"],
+        ["enroll", "abe", "CS-A"],
+        ["get_roster", "CS-A"],
+        ["get_waitlist", "CS-A"]
+      ],
+      "expected": [
+        null,
+        true,
+        "enrolled",
+        "enrolled",
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        ["amy", "moe", "zed"],
+        ["zoe", "abe"]
+      ]
+    },
+    {
+      "name": "A waitlist spot is still a place in the course",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1],
+        ["add_section", "CS-B", "CS", 1],
+        ["enroll", "ann", "CS-A"],
+        ["enroll", "ben", "CS-A"],
+        ["enroll", "ben", "CS-B"],
+        ["drop", "ben", "CS-A"],
+        ["enroll", "ben", "CS-B"],
+        ["get_waitlist", "CS-A"],
+        ["get_roster", "CS-B"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "enrolled",
+        "waitlisted",
+        null,
+        true,
+        "enrolled",
+        [],
+        ["ben"]
+      ]
+    },
+    {
+      "name": "Re-enrolling after a drop goes to the back",
+      "operations": [
+        ["init"],
+        ["add_section", "CS-A", "CS", 1],
+        ["enroll", "ann", "CS-A"],
+        ["enroll", "ben", "CS-A"],
+        ["enroll", "cat", "CS-A"],
+        ["drop", "ben", "CS-A"],
+        ["enroll", "ben", "CS-A"],
+        ["get_waitlist", "CS-A"],
+        ["drop", "ann", "CS-A"],
+        ["get_roster", "CS-A"],
+        ["get_waitlist", "CS-A"]
+      ],
+      "expected": [
+        null,
+        true,
+        "enrolled",
+        "waitlisted",
+        "waitlisted",
+        true,
+        "waitlisted",
+        ["cat", "ben"],
+        true,
+        ["cat"],
+        ["ben"]
+      ]
+    }
+  ]
+}

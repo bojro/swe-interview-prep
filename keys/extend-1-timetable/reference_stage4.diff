@@ -1,0 +1,51 @@
+--- a/report.py
++++ b/report.py
+@@ -4,6 +4,7 @@
+ 
+ 
+ def fmt_time(minutes):
++    minutes %= 24 * 60          # service-day time back to the clock: 1470 -> 00:30
+     return f"{minutes // 60:02d}:{minutes % 60:02d}"
+ 
+ 
+--- a/timetable.py
++++ b/timetable.py
+@@ -2,10 +2,14 @@
+ import csv
+ from collections import namedtuple
+ 
+-# One row of the sheet. `minutes` is the departure time as minutes since midnight.
++# One row of the sheet. `minutes` counts from midnight at the start of the service day, so a
++# trip after midnight is 1440 or more and sorts after the evening trips it follows.
+ Departure = namedtuple("Departure", "route stop minutes")
+ 
++DAY = 24 * 60
++DAY_START = 4 * 60          # the service day runs from 04:00 to 03:59
+ 
++
+ def parse_time(text):
+     """'07:05' -> 425."""
+     hours, minutes = text.strip().split(":")
+@@ -15,6 +19,13 @@
+     return hours * 60 + minutes
+ 
+ 
++def service_minutes(clock_minutes):
++    """Clock time to service-day time. 23:30 stays 1410; 00:30 becomes 1470."""
++    if clock_minutes < DAY_START:
++        return clock_minutes + DAY
++    return clock_minutes
++
++
+ def parse_rows(rows):
+     """Turn (route, stop, 'HH:MM') rows into Departures.
+ 
+@@ -26,7 +37,7 @@
+         if not cells or not cells[0] or cells[0].startswith("#") or cells[0] == "route":
+             continue
+         route, stop, time = cells[:3]
+-        departures.append(Departure(route, stop, parse_time(time)))
++        departures.append(Departure(route, stop, service_minutes(parse_time(time))))
+     return departures
+ 
+ 

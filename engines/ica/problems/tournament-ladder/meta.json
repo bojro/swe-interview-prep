@@ -1,0 +1,14 @@
+{
+  "title": "Tournament Ladder",
+  "difficulty": "hard",
+  "tags": [
+    "ranking",
+    "replay",
+    "undo"
+  ],
+  "time_limit_minutes": 90,
+  "languages": [
+    "python"
+  ],
+  "class_name": "TournamentLadder"
+}

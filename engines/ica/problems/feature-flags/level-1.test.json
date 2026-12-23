@@ -1,0 +1,209 @@
+{
+  "visible": [
+    {
+      "name": "The default state applies to everyone",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["is_enabled", "dark", "ann"],
+        ["set_enabled", "dark", true],
+        ["is_enabled", "dark", "ann"],
+        ["is_enabled", "dark", "ben"]
+      ],
+      "expected": [
+        null,
+        true,
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "An override beats the default until it is removed",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["set_override", "dark", "ann", true],
+        ["is_enabled", "dark", "ann"],
+        ["is_enabled", "dark", "ben"],
+        ["set_override", "dark", "ann", null],
+        ["is_enabled", "dark", "ann"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Unknown flag",
+      "operations": [
+        ["init"],
+        ["is_enabled", "ghost", "ann"],
+        ["set_enabled", "ghost", true],
+        ["set_override", "ghost", "ann", true],
+        ["set_override", "ghost", "ann", null]
+      ],
+      "expected": [
+        null,
+        null,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Creating a flag twice keeps the first one",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", true],
+        ["set_override", "dark", "ann", false],
+        ["create_flag", "dark", false],
+        ["is_enabled", "dark", "ben"],
+        ["is_enabled", "dark", "ann"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Setting an override again replaces it",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", true],
+        ["set_override", "dark", "ann", false],
+        ["is_enabled", "dark", "ann"],
+        ["set_override", "dark", "ann", true],
+        ["is_enabled", "dark", "ann"],
+        ["set_override", "dark", "ann", false],
+        ["is_enabled", "dark", "ann"],
+        ["is_enabled", "dark", "ben"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "Removing an override that is not there",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["set_override", "dark", "ann", null],
+        ["set_override", "dark", "ann", true],
+        ["set_override", "dark", "ben", null],
+        ["set_override", "dark", "ann", null],
+        ["set_override", "dark", "ann", null],
+        ["is_enabled", "dark", "ann"]
+      ],
+      "expected": [
+        null,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "Overrides belong to one flag",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["create_flag", "beta", false],
+        ["set_override", "dark", "ann", true],
+        ["is_enabled", "dark", "ann"],
+        ["is_enabled", "beta", "ann"],
+        ["set_override", "beta", "ann", null],
+        ["set_override", "beta", "ben", true],
+        ["is_enabled", "dark", "ben"],
+        ["is_enabled", "beta", "ben"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "Changing the default leaves overrides in place",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["set_override", "dark", "ann", false],
+        ["set_override", "dark", "ben", true],
+        ["set_enabled", "dark", true],
+        ["is_enabled", "dark", "ann"],
+        ["is_enabled", "dark", "ben"],
+        ["is_enabled", "dark", "cat"],
+        ["set_enabled", "dark", false],
+        ["is_enabled", "dark", "ben"],
+        ["is_enabled", "dark", "cat"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "An override that matches the default is still an override",
+      "operations": [
+        ["init"],
+        ["create_flag", "dark", false],
+        ["set_override", "dark", "ann", false],
+        ["set_enabled", "dark", true],
+        ["is_enabled", "dark", "ann"],
+        ["set_override", "dark", "ann", null],
+        ["is_enabled", "dark", "ann"],
+        ["set_override", "dark", "ann", null]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ]
+    }
+  ]
+}

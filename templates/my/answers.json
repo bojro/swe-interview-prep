@@ -1,0 +1,29 @@
+{
+  "about": {
+    "said": "",
+    "spokenSecs": null,
+    "told": null
+  },
+  "resume": {
+    "said": "",
+    "spokenSecs": null,
+    "told": null
+  },
+  "whyRole": {
+    "said": "",
+    "spokenSecs": null,
+    "told": null
+  },
+  "weakness": {
+    "said": "",
+    "spokenSecs": null,
+    "told": null
+  },
+  "strength": {
+    "said": "",
+    "spokenSecs": null,
+    "told": null
+  },
+  "questions": [],
+  "companies": {}
+}

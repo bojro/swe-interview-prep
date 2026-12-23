@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Gatekeeper{% endblock %}</title>
+  <style>
+    body { font-family: Georgia, serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    nav a { margin-right: 1rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #ddd; }
+    th { background: #f3f3f3; }
+    .muted { color: #777; }
+    .sold-out { color: #a33; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('views.index') }}">Events</a>
+    <a href="{{ url_for('views.venue_list') }}">Venues</a>
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

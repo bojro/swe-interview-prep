@@ -1,0 +1,19 @@
+--- a/headway.py
++++ b/headway.py
+@@ -5,10 +5,15 @@
+ 
+ 
+ def group(departures):
+-    """{(route, stop): [minutes, ...]}, keyed in the order each stop first appears in the sheet."""
++    """{(route, stop): [minutes, ...]}, keyed in the order each stop first appears in the sheet.
++
++    Each list is in time order, whatever order the rows came in.
++    """
+     groups = {}
+     for d in departures:
+         groups.setdefault((d.route, d.stop), []).append(d.minutes)
++    for times in groups.values():
++        times.sort()
+     return groups
+ 
+ 

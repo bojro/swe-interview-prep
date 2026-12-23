@@ -1,0 +1,277 @@
+{
+  "visible": [
+    {
+      "name": "A parcel expires at its deadline",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "M", 0],
+        ["deliver", "p1", "north", "S", 10, 50],
+        ["parcel_status", "p1", 59],
+        ["locate", "p1", 59],
+        ["parcel_status", "p1", 60],
+        ["locate", "p1", 60],
+        ["pickup", "north-1", 61],
+        ["parcel_status", "ghost", 61]
+      ],
+      "expected": [
+        null,
+        true,
+        "north-1",
+        "stored",
+        "A1",
+        "expired",
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "Collected in time, and parcels with no deadline",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["add_locker", "A2", "north", "S", 0],
+        ["deliver", "p1", "north", "S", 5, 20],
+        ["deliver", "p2", "north", "S", 5],
+        ["pickup", "north-1", 24],
+        ["parcel_status", "p1", 30],
+        ["parcel_status", "p2", 100000],
+        ["pickup", "north-2", 100000]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "north-1",
+        "north-2",
+        "p1",
+        "collected",
+        "stored",
+        "p2"
+      ]
+    },
+    {
+      "name": "Expiry frees the locker",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["deliver", "p1", "north", "S", 0, 10],
+        ["deliver", "p2", "north", "S", 9, 10],
+        ["deliver", "p2", "north", "S", 10, 10],
+        ["station_report", "north", 10],
+        ["parcel_status", "p1", 10],
+        ["station_report", "north", 20],
+        ["parcel_status", "p2", 20],
+        ["station_report", "ghost", 20]
+      ],
+      "expected": [
+        null,
+        true,
+        "north-1",
+        null,
+        "north-2",
+        ["A1:S:p2"],
+        "expired",
+        ["A1:S:-"],
+        "expired",
+        null
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "A parcel can be extended once",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["deliver", "p1", "north", "S", 0, 10],
+        ["extend", "p1", 5, 4],
+        ["extend", "p1", 5, 6],
+        ["parcel_status", "p1", 14],
+        ["parcel_status", "p1", 15],
+        ["deliver", "p2", "north", "S", 20, 10],
+        ["extend", "p2", 5, 30],
+        ["extend", "ghost", 5, 30],
+        ["add_locker", "A2", "north", "S", 30],
+        ["deliver", "p3", "north", "S", 30],
+        ["extend", "p3", 5, 31],
+        ["pickup", "north-3", 32],
+        ["extend", "p3", 5, 33]
+      ],
+      "expected": [
+        null,
+        true,
+        "north-1",
+        15,
+        null,
+        "stored",
+        "expired",
+        "north-2",
+        null,
+        null,
+        true,
+        "north-3",
+        null,
+        "p3",
+        null
+      ]
+    },
+    {
+      "name": "Several deadlines at one station",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["add_locker", "A2", "north", "S", 0],
+        ["add_locker", "A3", "north", "S", 0],
+        ["deliver", "pc", "north", "S", 0, 30],
+        ["deliver", "pa", "north", "S", 5, 25],
+        ["deliver", "pb", "north", "S", 6, 10],
+        ["station_report", "north", 15],
+        ["station_report", "north", 16],
+        ["deliver", "pd", "north", "S", 16, 4],
+        ["parcel_status", "pb", 16],
+        ["station_report", "north", 29],
+        ["station_report", "north", 30],
+        ["parcel_status", "pd", 30]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "north-1",
+        "north-2",
+        "north-3",
+        ["A1:S:pc", "A2:S:pa", "A3:S:pb"],
+        ["A1:S:pc", "A2:S:pa", "A3:S:-"],
+        "north-4",
+        "expired",
+        ["A1:S:pc", "A2:S:pa", "A3:S:-"],
+        ["A1:S:-", "A2:S:-", "A3:S:-"],
+        "expired"
+      ]
+    },
+    {
+      "name": "Views leave out expired parcels",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["add_locker", "A2", "north", "S", 0],
+        ["add_locker", "B1", "depot", "S", 0],
+        ["deliver", "p1", "north", "S", 0, 10],
+        ["deliver", "p2", "north", "S", 0, 100],
+        ["deliver", "p3", "depot", "S", 0, 100],
+        ["busiest_stations", 2, 5],
+        ["busiest_stations", 2, 10],
+        ["station_report", "north", 10],
+        ["locate", "p2", 10],
+        ["locate", "p1", 10]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "north-1",
+        "north-2",
+        "depot-1",
+        ["north(2)", "depot(1)"],
+        ["depot(1)", "north(1)"],
+        ["A1:S:-", "A2:S:p2"],
+        "A2",
+        null
+      ]
+    },
+    {
+      "name": "The code of an expired parcel stays dead",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["deliver", "p1", "north", "S", 0, 10],
+        ["pickup", "north-1", 10],
+        ["parcel_status", "p1", 10],
+        ["deliver", "p2", "north", "S", 11],
+        ["pickup", "north-1", 12],
+        ["locate", "p2", 12],
+        ["pickup", "north-2", 13],
+        ["parcel_status", "p2", 14],
+        ["parcel_status", "p1", 14]
+      ],
+      "expected": [
+        null,
+        true,
+        "north-1",
+        null,
+        "expired",
+        "north-2",
+        null,
+        "A1",
+        "p2",
+        "collected",
+        "expired"
+      ]
+    },
+    {
+      "name": "Delivery sees lockers freed by expiry",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["add_locker", "A2", "north", "M", 0],
+        ["deliver", "p1", "north", "S", 0, 10],
+        ["deliver", "p2", "north", "S", 1],
+        ["deliver", "p3", "north", "M", 5, 10],
+        ["deliver", "p3", "north", "S", 10, 10],
+        ["locate", "p3", 10],
+        ["pickup", "north-1", 10],
+        ["pickup", "north-3", 19],
+        ["deliver", "p1", "north", "S", 20],
+        ["deliver", "p4", "north", "S", 20, 5],
+        ["locate", "p4", 20]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "north-1",
+        "north-2",
+        null,
+        "north-3",
+        "A1",
+        null,
+        "p3",
+        null,
+        "north-4",
+        "A1"
+      ]
+    },
+    {
+      "name": "An extension keeps the locker taken",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S", 0],
+        ["deliver", "p1", "north", "S", 0, 10],
+        ["extend", "p1", 10, 9],
+        ["deliver", "p2", "north", "S", 10, 5],
+        ["pickup", "north-1", 19],
+        ["deliver", "p2", "north", "S", 19, 5],
+        ["extend", "p2", 100, 23],
+        ["parcel_status", "p2", 123],
+        ["parcel_status", "p2", 124],
+        ["parcel_status", "p1", 124]
+      ],
+      "expected": [
+        null,
+        true,
+        "north-1",
+        20,
+        null,
+        "p1",
+        "north-2",
+        124,
+        "stored",
+        "expired",
+        "collected"
+      ]
+    }
+  ]
+}

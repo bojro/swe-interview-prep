@@ -1,0 +1,14 @@
+{
+  "title": "Fleet Dispatch",
+  "difficulty": "hard",
+  "tags": [
+    "simulation",
+    "lazy-events",
+    "assignment-rules"
+  ],
+  "time_limit_minutes": 90,
+  "languages": [
+    "python"
+  ],
+  "class_name": "Dispatcher"
+}

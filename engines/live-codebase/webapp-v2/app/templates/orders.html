@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Orders - Marginalia{% endblock %}
+{% block content %}
+<h1>Orders</h1>
+{% if orders %}
+<table>
+  <tr><th>#</th><th>Customer</th><th>Status</th><th>Total</th><th>Placed</th></tr>
+  {% for order in orders %}
+  <tr>
+    <td><a href="{{ url_for('pages.order_detail', order_id=order.id) }}">{{ order.id }}</a></td>
+    <td>{{ order.customer_email }}</td>
+    <td>{{ order.status }}</td>
+    <td>${{ order.total }}</td>
+    <td>{{ order.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="empty">No orders yet.</p>
+{% endif %}
+{% endblock %}

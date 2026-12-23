@@ -1,0 +1,269 @@
+{
+  "visible": [
+    {
+      "name": "Jobs are assigned while they fit",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 10],
+        ["add_job", "j1", 4, 15],
+        ["add_job", "j2", 5, 10],
+        ["add_job", "j3", 3, 5],
+        ["assign", "j1", "van1"],
+        ["assign", "j2", "van1"],
+        ["assign", "j3", "van1"],
+        ["job_status", "j1"],
+        ["job_status", "j3"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        "assigned:van1",
+        "pending"
+      ]
+    },
+    {
+      "name": "Unassigning frees the space",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 10],
+        ["add_job", "j1", 6, 15],
+        ["add_job", "j2", 5, 10],
+        ["assign", "j1", "van1"],
+        ["assign", "j2", "van1"],
+        ["unassign", "j1"],
+        ["job_status", "j1"],
+        ["assign", "j2", "van1"],
+        ["job_status", "j2"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        "pending",
+        true,
+        "assigned:van1"
+      ]
+    },
+    {
+      "name": "Unknown ids",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 10],
+        ["add_job", "j1", 1, 5],
+        ["job_status", "ghost"],
+        ["assign", "ghost", "van1"],
+        ["assign", "j1", "ghost"],
+        ["unassign", "ghost"],
+        ["job_status", "j1"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        null,
+        false,
+        false,
+        false,
+        "pending"
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Ids cannot be reused",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 10],
+        ["add_vehicle", "van1", 99],
+        ["add_job", "j1", 8, 5],
+        ["add_job", "j1", 1, 5],
+        ["add_job", "j2", 50, 5],
+        ["assign", "j2", "van1"],
+        ["assign", "j1", "van1"],
+        ["add_job", "j1", 1, 5],
+        ["job_status", "j1"]
+      ],
+      "expected": [
+        null,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        "assigned:van1"
+      ]
+    },
+    {
+      "name": "A load may fill the vehicle exactly",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 10],
+        ["add_job", "j1", 7, 5],
+        ["add_job", "j2", 3, 5],
+        ["add_job", "j3", 1, 5],
+        ["assign", "j1", "van1"],
+        ["assign", "j2", "van1"],
+        ["assign", "j3", "van1"],
+        ["unassign", "j2"],
+        ["assign", "j3", "van1"],
+        ["assign", "j2", "van1"],
+        ["job_status", "j2"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        "pending"
+      ]
+    },
+    {
+      "name": "Only a pending job can be assigned",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 10],
+        ["add_vehicle", "van2", 10],
+        ["add_job", "j1", 2, 5],
+        ["assign", "j1", "van1"],
+        ["assign", "j1", "van1"],
+        ["assign", "j1", "van2"],
+        ["job_status", "j1"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        "assigned:van1"
+      ]
+    },
+    {
+      "name": "Only an assigned job can be unassigned",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 10],
+        ["add_vehicle", "van2", 10],
+        ["add_job", "j1", 2, 5],
+        ["unassign", "j1"],
+        ["assign", "j1", "van1"],
+        ["unassign", "j1"],
+        ["unassign", "j1"],
+        ["assign", "j1", "van2"],
+        ["job_status", "j1"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        "assigned:van2"
+      ]
+    },
+    {
+      "name": "A job too heavy for one vehicle can go on another",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "bike", 3],
+        ["add_vehicle", "truck", 50],
+        ["add_job", "piano", 40, 60],
+        ["assign", "piano", "bike"],
+        ["job_status", "piano"],
+        ["assign", "piano", "truck"],
+        ["job_status", "piano"],
+        ["add_job", "stool", 11, 5],
+        ["assign", "stool", "truck"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        "pending",
+        true,
+        "assigned:truck",
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Two vehicles, several moves",
+      "operations": [
+        ["init"],
+        ["add_vehicle", "van1", 8],
+        ["add_vehicle", "van2", 5],
+        ["add_job", "a", 5, 10],
+        ["add_job", "b", 3, 10],
+        ["add_job", "c", 4, 10],
+        ["add_job", "d", 2, 10],
+        ["assign", "a", "van1"],
+        ["assign", "b", "van1"],
+        ["assign", "c", "van2"],
+        ["assign", "d", "van2"],
+        ["unassign", "c"],
+        ["assign", "d", "van2"],
+        ["unassign", "b"],
+        ["assign", "c", "van1"],
+        ["assign", "b", "van2"],
+        ["unassign", "a"],
+        ["assign", "c", "van1"],
+        ["job_status", "a"],
+        ["job_status", "b"],
+        ["job_status", "c"],
+        ["job_status", "d"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        "pending",
+        "assigned:van2",
+        "assigned:van1",
+        "assigned:van2"
+      ]
+    }
+  ]
+}

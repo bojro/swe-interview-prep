@@ -1,0 +1,267 @@
+{
+  "visible": [
+    {
+      "name": "Attendees and capacity",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 2],
+        ["book", "b1", "oak", 0, 60, ["bo", "ana"]],
+        ["book", "b2", "oak", 60, 120, ["ana", "bo", "cy"]],
+        ["get_booking", "b2"],
+        ["book", "b2", "oak", 60, 120, []],
+        ["book", "b3", "oak", 120, 180],
+        ["person_schedule", "ana"],
+        ["person_schedule", "cy"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        null,
+        true,
+        true,
+        ["b1@oak:0-60"],
+        []
+      ]
+    },
+    {
+      "name": "A person cannot be in two rooms at once",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "elm", 4],
+        ["book", "b1", "oak", 0, 60, ["ana"]],
+        ["book", "b2", "elm", 30, 90, ["ana", "bo"]],
+        ["book", "b2", "elm", 60, 120, ["ana", "bo"]],
+        ["book", "b3", "elm", 0, 60, ["bo"]],
+        ["person_schedule", "ana"],
+        ["person_schedule", "bo"],
+        ["person_schedule", "zed"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        ["b1@oak:0-60", "b2@elm:60-120"],
+        ["b3@elm:0-60", "b2@elm:60-120"],
+        []
+      ]
+    },
+    {
+      "name": "Find a slot for a room and a group",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "elm", 4],
+        ["book", "b1", "oak", 0, 60, []],
+        ["book", "b2", "elm", 60, 100, ["ana"]],
+        ["book", "b3", "elm", 130, 150, ["bo"]],
+        ["find_slot", "oak", ["ana"], 30, 0],
+        ["find_slot", "oak", ["ana", "bo"], 31, 0],
+        ["find_slot", "oak", [], 30, 0],
+        ["find_slot", "oak", ["zed"], 10, 20],
+        ["find_slot", "ghost", [], 10, 0],
+        ["find_slot", "elm", ["ana"], 30, 50]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        100,
+        150,
+        60,
+        60,
+        null,
+        100
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Reschedule checks the attendees too",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "elm", 4],
+        ["book", "b1", "oak", 0, 60, ["ana"]],
+        ["book", "b2", "elm", 100, 160, ["ana"]],
+        ["reschedule", "b1", 80, 140],
+        ["reschedule", "b1", 40, 100],
+        ["get_booking", "b1"],
+        ["reschedule", "b2", 90, 150],
+        ["reschedule", "b2", 100, 200],
+        ["person_schedule", "ana"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        ["oak", 40, 100],
+        false,
+        true,
+        ["b1@oak:40-100", "b2@elm:100-200"]
+      ]
+    },
+    {
+      "name": "Cancel releases people",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "elm", 4],
+        ["book", "b1", "oak", 0, 60, ["ana", "bo"]],
+        ["book", "b2", "elm", 0, 60, ["ana"]],
+        ["cancel", "b1"],
+        ["book", "b2", "elm", 0, 60, ["ana"]],
+        ["book", "b3", "oak", 0, 60, ["bo"]],
+        ["person_schedule", "ana"],
+        ["person_schedule", "bo"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        ["b2@elm:0-60"],
+        ["b3@oak:0-60"]
+      ]
+    },
+    {
+      "name": "A full room and one person in back-to-back bookings",
+      "operations": [
+        ["init"],
+        ["add_room", "pod", 1],
+        ["book", "b1", "pod", 0, 30, ["ana"]],
+        ["book", "b2", "pod", 30, 60, ["ana"]],
+        ["book", "b3", "pod", 60, 90, ["ana", "bo"]],
+        ["get_booking", "b3"],
+        ["person_schedule", "ana"],
+        ["add_room", "den", 2],
+        ["book", "b3", "den", 59, 90, ["ana", "bo"]],
+        ["book", "b3", "den", 60, 90, ["ana", "bo"]]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        null,
+        ["b1@pod:0-30", "b2@pod:30-60"],
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "Room queries ignore people",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 3],
+        ["add_room", "elm", 5],
+        ["book", "b1", "oak", 0, 60, ["ana"]],
+        ["book", "b2", "oak", 30, 90, ["bo"]],
+        ["book", "b2", "elm", 30, 90, ["bo"]],
+        ["find_rooms", 0, 60, 1],
+        ["find_rooms", 90, 120, 4],
+        ["find_rooms", 0, 30, 1],
+        ["next_free", "elm", 30, 0],
+        ["next_free", "elm", 31, 0],
+        ["get_booking", "b2"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        true,
+        [],
+        ["elm"],
+        ["elm"],
+        0,
+        90,
+        ["elm", 30, 90]
+      ]
+    },
+    {
+      "name": "Failed calls change nothing",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 2],
+        ["add_room", "elm", 2],
+        ["book", "b1", "oak", 0, 60, ["ana"]],
+        ["book", "b2", "elm", 0, 60, ["bo"]],
+        ["book", "b3", "elm", 60, 120, ["ana", "bo", "cy"]],
+        ["person_schedule", "cy"],
+        ["reschedule", "b1", 0, 0],
+        ["reschedule", "b2", 10, 70],
+        ["book", "b4", "oak", 60, 100, ["bo"]],
+        ["person_schedule", "bo"],
+        ["book", "b4", "oak", 70, 100, ["bo"]]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        [],
+        false,
+        true,
+        false,
+        ["b2@elm:10-70"],
+        true
+      ]
+    },
+    {
+      "name": "Find a slot around busy times that overlap each other",
+      "operations": [
+        ["init"],
+        ["add_room", "oak", 4],
+        ["add_room", "elm", 4],
+        ["add_room", "ash", 4],
+        ["book", "b1", "elm", 0, 50, ["ana"]],
+        ["book", "b2", "ash", 40, 90, ["bo"]],
+        ["book", "b3", "oak", 100, 120, []],
+        ["find_slot", "oak", ["ana", "bo"], 10, 0],
+        ["find_slot", "oak", ["ana", "bo"], 11, 0],
+        ["find_slot", "oak", ["ana"], 40, 10],
+        ["find_slot", "oak", ["ana"], 51, 10],
+        ["find_slot", "oak", ["bo"], 40, 0],
+        ["find_slot", "oak", ["bo"], 41, 0]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        90,
+        120,
+        50,
+        120,
+        0,
+        120
+      ]
+    }
+  ]
+}

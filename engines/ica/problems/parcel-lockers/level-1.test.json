@@ -1,0 +1,267 @@
+{
+  "visible": [
+    {
+      "name": "Deliver and pick up",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "M"],
+        ["deliver", "p1", "north", "S"],
+        ["locate", "p1"],
+        ["pickup", "north-1"],
+        ["locate", "p1"],
+        ["pickup", "north-1"]
+      ],
+      "expected": [
+        null,
+        true,
+        "north-1",
+        "A1",
+        "p1",
+        null,
+        null
+      ]
+    },
+    {
+      "name": "Smallest fitting locker, then lowest locker id",
+      "operations": [
+        ["init"],
+        ["add_locker", "A3", "north", "L"],
+        ["add_locker", "A2", "north", "S"],
+        ["add_locker", "A1", "north", "M"],
+        ["add_locker", "A0", "north", "M"],
+        ["deliver", "p1", "north", "S"],
+        ["locate", "p1"],
+        ["deliver", "p2", "north", "S"],
+        ["locate", "p2"],
+        ["deliver", "p3", "north", "M"],
+        ["locate", "p3"],
+        ["deliver", "p4", "north", "S"],
+        ["locate", "p4"],
+        ["deliver", "p5", "north", "S"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        "north-1",
+        "A2",
+        "north-2",
+        "A0",
+        "north-3",
+        "A1",
+        "north-4",
+        "A3",
+        null
+      ]
+    },
+    {
+      "name": "A parcel that does not fit",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S"],
+        ["add_locker", "A2", "north", "M"],
+        ["deliver", "p1", "north", "L"],
+        ["locate", "p1"],
+        ["deliver", "p1", "north", "M"],
+        ["deliver", "p2", "north", "M"],
+        ["deliver", "p2", "north", "S"],
+        ["deliver", "p3", "ghost", "S"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        null,
+        null,
+        "north-1",
+        null,
+        "north-2",
+        null
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "name": "Parcel ids are never reused",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S"],
+        ["add_locker", "A2", "north", "S"],
+        ["deliver", "p1", "north", "S"],
+        ["deliver", "p1", "north", "S"],
+        ["pickup", "north-1"],
+        ["deliver", "p1", "north", "S"],
+        ["deliver", "p2", "north", "S"],
+        ["locate", "p2"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        "north-1",
+        null,
+        "p1",
+        null,
+        "north-2",
+        "A1"
+      ]
+    },
+    {
+      "name": "Code numbers count per station",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S"],
+        ["add_locker", "B1", "depot", "S"],
+        ["add_locker", "B2", "depot", "S"],
+        ["deliver", "p1", "depot", "S"],
+        ["deliver", "p2", "north", "S"],
+        ["deliver", "p3", "depot", "S"],
+        ["deliver", "p4", "depot", "S"],
+        ["pickup", "depot-1"],
+        ["deliver", "p4", "depot", "S"],
+        ["locate", "p4"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "depot-1",
+        "north-1",
+        "depot-2",
+        null,
+        "p1",
+        "depot-3",
+        "B1"
+      ]
+    },
+    {
+      "name": "Wrong and used codes",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S"],
+        ["deliver", "p1", "north", "S"],
+        ["pickup", "north-2"],
+        ["pickup", "depot-1"],
+        ["pickup", "p1"],
+        ["pickup", "north-1"],
+        ["pickup", "north-1"],
+        ["deliver", "p2", "north", "S"],
+        ["pickup", "north-1"],
+        ["pickup", "north-2"]
+      ],
+      "expected": [
+        null,
+        true,
+        "north-1",
+        null,
+        null,
+        null,
+        "p1",
+        null,
+        "north-2",
+        null,
+        "p2"
+      ]
+    },
+    {
+      "name": "Locker ids are unique across stations",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S"],
+        ["add_locker", "A1", "depot", "M"],
+        ["add_locker", "A1", "north", "M"],
+        ["deliver", "p1", "depot", "S"],
+        ["add_locker", "B1", "depot", "M"],
+        ["deliver", "p1", "depot", "S"],
+        ["locate", "p1"],
+        ["deliver", "p2", "north", "S"],
+        ["locate", "p2"]
+      ],
+      "expected": [
+        null,
+        true,
+        false,
+        false,
+        null,
+        true,
+        "depot-1",
+        "B1",
+        "north-1",
+        "A1"
+      ]
+    },
+    {
+      "name": "Emptied lockers go back into the choice",
+      "operations": [
+        ["init"],
+        ["add_locker", "A1", "north", "S"],
+        ["add_locker", "A2", "north", "M"],
+        ["add_locker", "A3", "north", "L"],
+        ["deliver", "p1", "north", "S"],
+        ["deliver", "p2", "north", "S"],
+        ["deliver", "p3", "north", "S"],
+        ["pickup", "north-2"],
+        ["deliver", "p4", "north", "L"],
+        ["deliver", "p5", "north", "M"],
+        ["locate", "p5"],
+        ["pickup", "north-1"],
+        ["pickup", "north-3"],
+        ["deliver", "p6", "north", "S"],
+        ["locate", "p6"],
+        ["deliver", "p7", "north", "S"],
+        ["locate", "p7"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "north-1",
+        "north-2",
+        "north-3",
+        "p2",
+        null,
+        "north-4",
+        "A2",
+        "p1",
+        "p3",
+        "north-5",
+        "A1",
+        "north-6",
+        "A3"
+      ]
+    },
+    {
+      "name": "Locker ids compare as text",
+      "operations": [
+        ["init"],
+        ["add_locker", "A10", "north", "S"],
+        ["add_locker", "A9", "north", "S"],
+        ["add_locker", "A2", "north", "S"],
+        ["deliver", "p1", "north", "S"],
+        ["locate", "p1"],
+        ["deliver", "p2", "north", "S"],
+        ["locate", "p2"],
+        ["deliver", "p3", "north", "S"],
+        ["locate", "p3"],
+        ["locate", "ghost"]
+      ],
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        "north-1",
+        "A10",
+        "north-2",
+        "A2",
+        "north-3",
+        "A9",
+        null
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Events{% endblock %}
+{% block content %}
+<h1>Upcoming events</h1>
+{% if upcoming %}
+<table>
+  <tr><th>Event</th><th>Venue</th><th>When</th><th>Price</th></tr>
+  {% for e in upcoming %}
+  <tr>
+    <td><a href="{{ url_for('views.event_detail', event_id=e.id) }}">{{ e.title }}</a></td>
+    <td><a href="{{ url_for('views.venue_detail', venue_id=e.venue.id) }}">{{ e.venue.name }}</a>, {{ e.venue.city }}</td>
+    <td>{{ e.starts_at|when("%a %b %-d, %Y %-I:%M %p") }}</td>
+    <td>{{ e.price_display }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">Nothing scheduled yet.</p>
+{% endif %}
+
+{% if past %}
+<h2>Past events</h2>
+<ul>
+  {% for e in past %}
+  <li><a href="{{ url_for('views.event_detail', event_id=e.id) }}">{{ e.title }}</a>
+      <span class="muted">{{ e.starts_at|when("%b %-d, %Y") }}</span></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
