@@ -89,6 +89,8 @@ summary::marker{color:#a3acb9}
 summary .chips{display:block;font-weight:400;margin:4px 0 0 18px}
 summary .tries{font-weight:400;font-size:13px;line-height:20px;color:var(--muted);margin-left:8px}
 summary.small{font-weight:400;font-size:14px;color:var(--muted)}
+.starting-hint{margin-top:2px}
+.starting-hint summary{cursor:pointer}
 .body{margin:10px 0 6px 18px}
 
 /* ---------- check lists ---------- */

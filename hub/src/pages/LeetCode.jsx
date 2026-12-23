@@ -34,8 +34,11 @@ export default function LeetCode() {
         after the one it builds on. Solve them in Python, top to bottom.
       </p>
       <p className="note">
-        Read a section's pattern guide once before its first problem. Start a timer when you open a
-        problem and stop it when your solution is accepted. Check Solved when your own code is accepted,
+        Nothing here teaches a solution. Open a problem, try it, and learn from what goes wrong: that is
+        the method. Two hints are there if you want them, and both are closed until you open them: one for
+        each section (what the pattern is and when to suspect it) and one for each problem (where it gets
+        hard). Notes on a pattern's variants and common mistakes open after you have solved its section.
+        Start a timer when you open a problem and stop it when your solution is accepted. Check Solved when your own code is accepted,
         with no assistant. After an accepted solution, ask Claude to review it and say how many minutes
         it took; Claude uses the minutes to correct the plan's time estimates. Redo is for you: check it
         if you solve the problem again from an empty file a few days later. Claude keeps the list of
@@ -57,8 +60,7 @@ export default function LeetCode() {
         return (
           <div key={s.id}>
             <h2>{s.num}. {s.title} ({d}/{s.problems.length}, {h(0)} to {h(1)} h)</h2>
-            <PatternGuide sectionId={s.guide} />
-            {s.tips && <p className="note"><b>Python here:</b> {s.tips}</p>}
+            <PatternGuide sectionId={s.guide} tips={s.tips} done={d === s.problems.length} />
             <table>
               <thead>
                 <tr><th className="c">Solved</th><th className="c">#</th><th>Problem</th><th className="c">Difficulty</th><th className="c">Time</th><th className="c">Redo</th></tr>
@@ -71,7 +73,10 @@ export default function LeetCode() {
                     <td>
                       <a href={p.url} target="_blank" rel="noreferrer">{p.lc}. {p.name}</a>
                       {p.freeUrl && <span className="note"> (Premium on LeetCode; <a href={p.freeUrl} target="_blank" rel="noreferrer">free version</a>)</span>}
-                      <br /><span className="note">Hard part: {p.hardPart}.{p.worked ? ' Worked in the guide: write it from memory.' : ''}</span>
+                      <details className="starting-hint">
+                        <summary className="small">Optional hint before you start</summary>
+                        <span className="note">Where it gets hard: {p.hardPart}.</span>
+                      </details>
                     </td>
                     <td className="c">{p.rating}/5<br /><span className={`note ${p.difficulty}`}>{p.difficulty}</span></td>
                     <td className="c" style={{ whiteSpace: 'nowrap' }}>{p.range[0]} to {p.range[1]}<br /><span className="note">min</span></td>

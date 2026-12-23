@@ -37,7 +37,9 @@ do not need a clear head.
 
 ## Working one problem
 
-1. Read the pattern guide for the section once, before the section's first problem.
+1. Open the problem cold. Nothing in the kit teaches a solution first, on purpose: you
+   learn a pattern by trying it and getting it wrong. Two hints are there if you want
+   them, both closed until you open them: one for the section and one for the problem.
 2. Start a timer when you open the problem, then read it. Say the brute-force answer
    and its cost out loud.
 3. Say the better approach and its cost. If you cannot, think for up to twenty minutes
@@ -51,11 +53,11 @@ do not need a clear head.
 A problem counts as solved when your own code is accepted, not when you understand
 someone else's.
 
-Each pattern guide teaches by working some of its section's own problems in full. The
-list marks them "worked in the guide" (about half of the Core 81). For those, read the
-example, close the guide, and write the solution from memory on LeetCode. If you needed
-the guide open, it is not learned yet: ask Claude to put it on the redo list. For every
-other problem you get hints from Claude and no solution.
+When you finish the last problem of a section, the LeetCode page opens that pattern's
+notes: its variants, edge cases and common mistakes. Read them against what you found
+yourself, then tell Claude the pattern, two signs that a new problem needs it, and the
+mistake you made most. That recap is an item in the plan and takes five to ten
+minutes.
 
 ## When a problem is not learned yet
 

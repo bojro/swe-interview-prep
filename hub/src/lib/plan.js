@@ -125,7 +125,6 @@ export function buildPlan() {
     review: true,
     href: p.freeUrl || p.url,
     rating: p.rating,
-    worked: p.worked,
     section: sectionTitle[p.section],
     sectionId: p.section,
     position: positionOf[p.id],
@@ -347,15 +346,14 @@ export function buildPlan() {
     put(day, it);
   });
 
-  // The pattern guide for a section is read just before its first problem.
-  const seenSection = new Set();
-  study.forEach((d) => {
-    d.items.filter((x) => x.kind === 'lc').forEach((x) => {
-      if (seenSection.has(x.section)) return;
-      seenSection.add(x.section);
-      const key = `guide:${x.sectionId}`;
-      if (!skip.has(key)) d.items.push(item(key, 'guide', `Read the pattern guide: ${x.section}`, { range: [10, 20], to: '/leetcode' }));
-    });
+  // Nothing is read before a section: the user meets its problems cold (an optional
+  // hint is on the page). After the section's last problem comes a short recap: the
+  // notes that open once the section is solved, and saying the pattern to Claude.
+  const lastDayOf = {};
+  study.forEach((d, i) => d.items.filter((x) => x.kind === 'lc').forEach((x) => { lastDayOf[x.sectionId] = { i, name: x.section }; }));
+  Object.entries(lastDayOf).forEach(([sectionId, { i, name }]) => {
+    const key = `recap:${sectionId}`;
+    if (!skip.has(key)) study[i].items.push(item(key, 'recap', `Section recap: ${name} (read the notes that have opened, then say the pattern to Claude)`, { range: [5, 10], to: '/leetcode' }));
   });
 
   // say so when long items had to share a day, and when a deadline left too few days
@@ -371,7 +369,7 @@ export function buildPlan() {
     }
   });
   // a key in skip or add that names nothing
-  const PREFIXES = ['lc:', 'ica:', 'ai:', 'prep:', 'guide:', 'open:', 'lp:', 'beh:', 'design:', 'designblock:', 'sys:', 'sysquiz:', 'syslab:', 'redo:', 'timed:'];
+  const PREFIXES = ['lc:', 'ica:', 'ai:', 'prep:', 'guide:', 'recap:', 'open:', 'lp:', 'beh:', 'design:', 'designblock:', 'sys:', 'sysquiz:', 'syslab:', 'redo:', 'timed:'];
   [['skip', skip], ['add', add]].forEach(([name, set]) => {
     const bad = [...set].filter((k) => typeof k !== 'string' || !PREFIXES.some((pre) => k.startsWith(pre)));
     if (bad.length) warn(`"${name}" has ${bad.map((k) => JSON.stringify(k)).join(', ')}, which ${bad.length === 1 ? 'is not an item key' : 'are not item keys'}. Ignored.`);
@@ -385,7 +383,7 @@ export function buildPlan() {
   if (noSuch.length) warn(`"add" has ${noSuch.join(', ')}, which ${noSuch.length === 1 ? 'does' : 'do'} not name anything that can be added. Ignored.`);
 
   // stable display order inside a day
-  const ORDER = { prep: 0, guide: 0.5, lc: 1, ica: 2, round: 3, design: 4, systems: 5, behavioral: 6 };
+  const ORDER = { prep: 0, lc: 1, recap: 1.5, ica: 2, round: 3, design: 4, systems: 5, behavioral: 6 };
   study.forEach((d) => d.items.sort((x, y) => ORDER[x.kind] - ORDER[y.kind]));
 
   return { calendar, study, N, warnings };
@@ -409,7 +407,7 @@ export function plannedKeys() {
 // ---- Hours for each part of the plan ----
 // Every plan item belongs to exactly one part, decided by its key.
 const PARTS = [
-  { id: 'lc', label: 'LeetCode', what: (n, keys) => `${keys.filter((k) => k.startsWith('lc:')).length} problems, each reviewed with Claude, and the pattern guides`, to: '/leetcode', has: (k) => k.startsWith('lc:') || k.startsWith('guide:') },
+  { id: 'lc', label: 'LeetCode', what: (n, keys) => `${keys.filter((k) => k.startsWith('lc:')).length} problems, each reviewed with Claude, and a recap after each section`, to: '/leetcode', has: (k) => k.startsWith('lc:') || k.startsWith('recap:') },
   { id: 'ica', label: 'ICA', what: (n, keys) => {
       const c = keys.filter((k) => k.startsWith('ica:')).length;
       return `${c} four-level ${c === 1 ? 'problem' : 'problems'}`;
@@ -460,7 +458,7 @@ export function planParts(plan) {
   // behaviorals are scheduled five questions at a time; report the time per question
   const beh = rows.find((r) => r.id === 'beh');
   if (beh) beh.each = [3, 5];
-  // the LeetCode row counts the pattern guides too; report the time per problem
+  // the LeetCode row counts the section recaps too; report the time per problem
   const lcRow = rows.find((r) => r.id === 'lc');
   if (lcRow) {
     const probs = items.filter((it) => it.kind === 'lc');

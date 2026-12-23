@@ -83,7 +83,7 @@ try {
   const printDay = (day) => {
     console.log(`\n${head(day)}${day.rest ? '' : `   ${hours(day)}`}`);
     day.items.forEach((it) => {
-      console.log(`  [${it.kind}] ${it.position ? `#${it.position} ` : ''}${it.text}  (${it.rating ? `difficulty ${it.rating}/5, ` : ''}${it.worked ? 'worked in the guide, ' : ''}${it.timed ? `${it.timed} min timed, ` : ''}${it.range[0]}-${it.range[1]} min${it.timed ? ' with setup and review' : ''})   key=${it.key}`);
+      console.log(`  [${it.kind}] ${it.position ? `#${it.position} ` : ''}${it.text}  (${it.rating ? `difficulty ${it.rating}/5, ` : ''}${it.timed ? `${it.timed} min timed, ` : ''}${it.range[0]}-${it.range[1]} min${it.timed ? ' with setup and review' : ''})   key=${it.key}`);
     });
   };
 

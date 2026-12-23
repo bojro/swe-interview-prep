@@ -372,32 +372,6 @@ const ESTIMATES = {
   7: [2, 20, 65, 'the sign, and a 32-bit limit that Python does not enforce'],
 };
 
-// Problems that a pattern guide works in full as one of its examples (the guide's code
-// solves the problem as LeetCode states it, give or take the function's name). The guides
-// teach a pattern by working some of the section's own problems, so for these the
-// exercise is different: study the example, close the guide, and write it from memory.
-// Claude's no-solutions rule covers every other problem. Keep this list in step with
-// patternGuides.js when a guide's examples change.
-export const WORKED_IN_GUIDE = new Set([
-  1, 49, 347,                 // Arrays & Hashing
-  167, 15, 11,                // Two Pointers
-  239,                        // Sliding Window
-  20, 84, 150,                // Stack
-  875, 33,                    // Binary Search
-  206, 21, 19, 138,           // Linked List
-  104, 102, 543, 98, 105, 297, // Trees
-  208, 211, 212,              // Tries (212 is listed under Backtracking)
-  215, 23, 295,               // Heap
-  78, 46, 39, 79,             // Backtracking
-  200, 323, 210,              // Graphs
-  70, 198, 322, 300, 139, 5,  // 1-D Dynamic Programming
-  72, 1143, 518,              // 2-D Dynamic Programming
-  121, 53, 55, 45, 763, 134,  // Greedy (121 and 53 are listed under other sections)
-  435, 253,                   // Intervals
-  48, 54, 50, 66, 202,        // Math & Geometry
-  136, 268, 191, 338, 190,    // Bit Manipulation
-]);
-
 function problem(lc, sectionId) {
   const p = BY_LC[String(lc)];
   if (!p) throw new Error(`problems.js: LeetCode ${lc} is not in neetcode.js`);
@@ -414,7 +388,6 @@ function problem(lc, sectionId) {
     rating: e[0],          // real difficulty, 1 to 5
     range: [e[1], e[2]],   // minutes for a first attempt, clean run to rough run
     hardPart: e[3],
-    worked: WORKED_IN_GUIDE.has(Number(lc)),
     section: sectionId,
   };
 }

@@ -65,8 +65,8 @@ plan's average. Change it only when they give you a new limit.
 1. Run `npm run plan -- summary` to see the current shape and hours.
 2. Ask what has been done, or read the newest file in `my/backups/`. That folder does
    not exist until something has been ticked on the site; if it is not there, ask. A
-   backup's `checks` map holds every ticked key: `lc:<id>` solved, `guide:<id>` pattern
-   guides, `ica:<id>`, `ai:<id>` rounds, `lp:<id>` stories for the Leadership
+   backup's `checks` map holds every ticked key: `lc:<id>` solved, `recap:<id>` section
+   recaps, `ica:<id>`, `ai:<id>` rounds, `lp:<id>` stories for the Leadership
    Principles, `open:answers` the openers, `beh:<n>` behavioral sittings, and the design
    and systems keys.
 3. Ask what changed: fewer hours, lost days, a new interview date, or just fatigue.
@@ -97,7 +97,7 @@ fix it before pulling any other lever.
    position of their first unsolved problem: the `#` column on the LeetCode page, printed
    as `#13` by `npm run plan -- all`. It is not the number in the key (`lc:p16`). Solved
    problems are then not scheduled again. Put into `skip` every ticked key that is not
-   an `lc:` key (guides, the "before your first" reads, the openers, design and systems
+   an `lc:` key (section recaps, the "before your first" reads, the openers, design and systems
    blocks, quizzes, ICA sittings, rounds, stories, behavioral sittings). Leave one out
    and the plan schedules it again. `npm run plan -- all` prints every item with its
    key; a ticked key that is not in that output (`redo:`, `timed:`) is not a plan item
@@ -114,7 +114,7 @@ that lever would write, and give them the average and the heaviest day it produc
 For lever 4, with their own date, position and keys, that is:
 
 ```
-npm run plan -- summary --set start=2026-12-28 --set lcStartAt=13 --set 'skip=["guide:arrays","open:answers","lp:trust"]'
+npm run plan -- summary --set start=2026-12-28 --set lcStartAt=13 --set 'skip=["recap:arrays","open:answers","lp:trust"]'
 ```
 
 When they have chosen, write it to `my/plan.json`, run `npm run plan -- summary` again

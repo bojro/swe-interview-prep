@@ -36,7 +36,7 @@ function walk(p, out) {
   if (!fs.existsSync(full)) return out;
   if (fs.statSync(full).isDirectory()) {
     for (const e of fs.readdirSync(full)) if (!SKIP_DIRS.has(e)) walk(path.join(p, e), out);
-  } else if (/\.(md|jsx|js)$/.test(p) && !/patternGuides|neetcode\.js|pyHighlight/.test(p)) out.push(p);
+  } else if (/\.(md|jsx|js)$/.test(p) && !/patternGuides|neetcode\.js/.test(p)) out.push(p);
   return out;
 }
 const targets = named.length ? named.flatMap((n) => walk(n, []))

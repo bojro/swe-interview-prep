@@ -126,11 +126,12 @@ If a skill does not load by name, read its file: `.claude/skills/<name>/SKILL.md
    stuck rule is 45 minutes, then they read a solution somewhere else, close it and
    rewrite it from memory, and you add the problem to the redo list in `my/redo.md`.
    After a solution is accepted, review it as hard as a real interviewer would.
-   One exception is built into the kit: each pattern guide teaches by working some of
-   its section's own problems, and those are marked `worked` in `hub/src/data/problems.js`
-   and "worked in the guide" on the site. For one of those, say that the guide's example
-   solves it and that the exercise is to close the guide and write it from memory. You
-   still write no code for it.
+   The kit teaches nothing ahead of a problem. The user tries it, gets it wrong and
+   learns from that. Two hints exist and both are optional: one for a section (what the
+   pattern is and when to suspect it) and one for a problem (where it gets hard). Give
+   either only when asked. The notes on a pattern's variants and mistakes stay closed
+   until its section is finished; `leetcode-coach` says how the recap after a section
+   goes.
 
 2. **Keys are sealed.** `keys/` holds answer keys, hidden second parts, reference
    solutions and interviewer scripts. Open only the files for the round you are running,

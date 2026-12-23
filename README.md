@@ -16,7 +16,7 @@ referrals).
 
 | Part | What you do | Size |
 |---|---|---|
-| LeetCode | A problem list in solving order, with a pattern guide per section. Each problem has a difficulty rating and a time estimate. Choose the Core 81 (the Blind 75 with its gaps filled) or the NeetCode 150. | 50 to 109 hours for the 81, 96 to 206 for the 150, counting the review of each problem |
+| LeetCode | A problem list in solving order. Nothing is taught before a problem: you try it, and the notes on each pattern open after you have solved its section. An optional hint is there for each section and each problem. Each problem has a difficulty rating and a time estimate. Choose the Core 81 (the Blind 75 with its gaps filled) or the NeetCode 150. | 48 to 106 hours for the 81, 94 to 203 for the 150, counting the review of each problem |
 | ICA | Timed four-level problems in the format of CodeSignal's Industry Coding Assessment, in a local engine that grades each level. Eight problems. | 90 minutes each |
 | Codebase rounds | Small real repositories to fix, extend or build in. Five formats: three give you an AI assistant and grade how you use it, two allow none. Ten rounds, with a primer on the tools they assume. | 45 to 75 minutes each |
 | Behaviorals | Your answers to the questions every interview opens with, a story bank that Claude fills by interviewing you (one story for each of the most-asked Leadership Principles, named by what happened), and 111 questions to answer out loud and grade. | about 7 to 13 hours |
@@ -25,7 +25,7 @@ referrals).
 
 The default plan (Core 81, three ICA problems, five codebase rounds, your openers,
 seven stories for the most-asked Leadership Principles and the 34 most-asked behavioral
-questions) comes to 70 to 139 hours: about three and three quarter hours a day over
+questions) comes to 69 to 136 hours: about three and three quarter hours a day over
 four weeks, or two and a half over six. Setup shows you that table and you choose the
 finish date.
 
@@ -105,9 +105,7 @@ The instructions in `CLAUDE.md` hold Claude to a few rules, because practice tha
 breaks them does not transfer to an interview.
 
 - It does not solve list problems or ICA levels for you. Before your own solution is
-  accepted you get hints, one step at a time, and only when you ask. (The pattern guides
-  work some of each section's problems as examples; the list marks those, and for them
-  the exercise is to write the solution from memory.)
+  accepted you get hints, one step at a time, and only when you ask.
 - It does not write your behavioral stories or your answers about yourself. It asks
   questions and records what you say. A story someone else wrote falls apart on the
   third follow-up question.

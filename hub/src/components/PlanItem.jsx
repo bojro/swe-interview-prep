@@ -13,7 +13,6 @@ export default function PlanItem({ it, from = null }) {
   const [lo, hi] = it.range || [0, 0];
   const notes = [
     it.rating ? `difficulty ${it.rating}/5` : null,
-    it.worked ? 'worked in the guide: write it from memory' : null,
     it.timed ? `${it.timed} min timed` : null,
     hi ? `${lo === hi ? `${lo} min` : `${lo} to ${hi} min`}${it.timed ? ' with setup and review' : it.review ? ' with the review' : ''}` : null,
     from ? `from ${from}` : null,
