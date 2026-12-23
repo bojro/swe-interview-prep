@@ -28,7 +28,7 @@ export default function LeetCode() {
 
   return (
     <>
-      <h1>LeetCode: {list.title}, {problems.length} problems in order</h1>
+      <h1>LeetCode: {list.title}</h1>
       <p className="note">
         {solved} of {problems.length} solved, {redone} redone. {list.about} Ordered so each problem comes
         after the one it builds on. Solve them in Python, top to bottom.
